@@ -13,6 +13,13 @@ async function init() {
 
     const port = 3000;
 
+    app.use("/", (req, res) => {
+      res.status(200).json({
+        message: "Welcome to Acara API",
+        data: null
+      });
+    });
+
     app.use("/api", router);
 
     app.listen(port, () => {
