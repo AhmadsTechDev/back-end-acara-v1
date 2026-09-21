@@ -1,13 +1,26 @@
-import  express  from "express";
-import router from "./routes/api"
+import express from "express";
+import bodyParser from "body-parser";
+import router from "./routes/api";
+import db from "./utils/database";
 
-const app = express();
+async function init() {
+  try {
+    const result = await db();
+    console.log(result);
 
-const port = 3000;
+    const app = express();
+    app.use(bodyParser.json());
 
-app.use('/api', router);
+    const port = 3000;
 
+    app.use("/api", router);
 
-app.listen(port, () => {
-    console.log(`SERVER IS RUNNING ON http://localhost:${port}`)
-}) 
+    app.listen(port, () => {
+      console.log(`SERVER IS RUNNING ON http://localhost:${port}`);
+    });
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+init();
