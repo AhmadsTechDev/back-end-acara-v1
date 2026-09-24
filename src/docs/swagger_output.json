@@ -18,55 +18,26 @@
   "paths": {
     "/auth/register": {
       "post": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "summary": "Daftarkan akun",
         "description": "",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Registrasi berhasil; periksa email aktivasi"
+          },
+          "202": {
+            "description": "Akun dibuat, tetapi email gagal dikirim"
           },
           "400": {
-            "description": "Bad Request"
-          }
-        },
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "fullName": {
-                    "example": "any"
-                  },
-                  "username": {
-                    "example": "any"
-                  },
-                  "email": {
-                    "example": "any"
-                  },
-                  "password": {
-                    "example": "any"
-                  },
-                  "confirmPassword": {
-                    "example": "any"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/login": {
-      "post": {
-        "description": "",
-        "responses": {
-          "200": {
-            "description": "OK"
+            "description": "Data registrasi tidak valid"
           },
-          "400": {
-            "description": "Bad Request"
+          "409": {
+            "description": "Nama pengguna atau email sudah digunakan"
           },
-          "403": {
-            "description": "Forbidden"
+          "500": {
+            "description": "Gagal mendaftarkan akun"
           }
         },
         "requestBody": {
@@ -74,10 +45,99 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginRequest"
+                "$ref": "#/components/schemas/RegisterRequest"
               }
-            },
-            "application/xml": {
+            }
+          }
+        }
+      }
+    },
+    "/auth/resend-activation": {
+      "post": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "summary": "Kirim ulang email aktivasi",
+        "description": "Untuk akun belum aktif. Permintaan dibatasi satu kali per 60 detik; respons tidak mengungkap apakah email terdaftar.",
+        "responses": {
+          "200": {
+            "description": "Permintaan diterima"
+          },
+          "400": {
+            "description": "Format email tidak valid"
+          },
+          "500": {
+            "description": "Permintaan gagal diproses"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendActivationRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/activation": {
+      "get": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "summary": "Aktifkan akun dari tautan email",
+        "description": "Kode berlaku 24 jam dan hanya dapat digunakan sekali.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "description": "Kode aktivasi dari email",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Akun berhasil diaktifkan"
+          },
+          "400": {
+            "description": "Kode tidak valid, kedaluwarsa, atau sudah digunakan"
+          },
+          "500": {
+            "description": "Gagal mengaktifkan akun"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "summary": "Masuk ke akun aktif",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Login berhasil"
+          },
+          "400": {
+            "description": "Permintaan tidak valid"
+          },
+          "403": {
+            "description": "Kredensial salah atau akun belum aktif"
+          },
+          "500": {
+            "description": "Gagal masuk"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LoginRequest"
               }
@@ -88,25 +148,23 @@
     },
     "/auth/me": {
       "get": {
-        "description": "",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
+        "tags": [
+          "Autentikasi"
         ],
+        "summary": "Ambil profil pengguna",
+        "description": "",
         "responses": {
           "200": {
-            "description": "OK"
-          },
-          "400": {
-            "description": "Bad Request"
+            "description": "Profil pengguna"
           },
           "403": {
-            "description": "Forbidden"
+            "description": "Token tidak valid atau tidak ada"
+          },
+          "404": {
+            "description": "Pengguna tidak ditemukan"
+          },
+          "500": {
+            "description": "Gagal mengambil profil pengguna"
           }
         },
         "security": [
@@ -126,6 +184,40 @@
       }
     },
     "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "Ahmad Dani"
+          },
+          "username": {
+            "type": "string",
+            "example": "ahmad2209"
+          },
+          "email": {
+            "type": "string",
+            "example": "ahmad@example.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "Ahmad123"
+          },
+          "confirmPassword": {
+            "type": "string",
+            "example": "Ahmad123"
+          }
+        }
+      },
+      "ResendActivationRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ahmad@example.com"
+          }
+        }
+      },
       "LoginRequest": {
         "type": "object",
         "properties": {
@@ -135,11 +227,8 @@
           },
           "password": {
             "type": "string",
-            "example": "12345"
+            "example": "Ahmad123"
           }
-        },
-        "xml": {
-          "name": "LoginRequest"
         }
       }
     }

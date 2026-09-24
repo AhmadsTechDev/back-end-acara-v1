@@ -1,40 +1,25 @@
 import { Request, Response, NextFunction } from "express";
-import { IUserToken, getuserData } from "../utils/jwt";
-
-export interface IReqUser extends Request {
-    user?: IUserToken;
-}
+import { getuserData } from "../utils/jwt";
+import { sendResponse } from "../utils/response";
+import type { IReqUser, IUserToken } from "../types/auth";
 
 export default (req: Request, res: Response, next: NextFunction) => {
     const authorization = req.headers.authorization;
     if (!authorization) {
-
-        return res.status(403).json({
-            message: "Unauthorized",
-            data: null
-        });
-
+        return sendResponse(res, 403, "Akses ditolak. Token diperlukan");
     }
 
     const [prefix, token] = authorization.split(" ");
     if (!(prefix === "Bearer" && token)) {
-        return res.status(403).json({
-            message: "Unauthorized",
-            data: null
-        });
+        return sendResponse(res, 403, "Akses ditolak. Format token tidak valid");
     }
 
-    const user = getuserData(token);
-
-    if (!user) {
-        return res.status(403).json({
-            message: "Unauthorized",
-            data: null
-        });
+    let user: IUserToken;
+    try {
+      user = getuserData(token);
+    } catch {
+        return sendResponse(res, 403, "Akses ditolak. Token tidak valid atau kedaluwarsa");
     }
-
     (req as IReqUser).user = user;
-    
     next();
-
 }

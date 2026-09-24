@@ -4,6 +4,7 @@ import router from "./routes/api";
 import db from "./utils/database";
 import docs from "./docs/route";
 import cors from "cors";
+import { sendResponse } from "./utils/response";
 
 async function init() {
   try {
@@ -17,10 +18,7 @@ async function init() {
     const port = 3000;
 
     app.get("/", (req, res) => {
-      res.status(200).json({
-        message: "Welcome to Acara API",
-        data: null
-      });
+      return sendResponse(res, 200, "Selamat datang di API Acara");
     });
 
     app.use("/api", router);

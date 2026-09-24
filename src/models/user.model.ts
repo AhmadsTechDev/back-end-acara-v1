@@ -1,16 +1,7 @@
 import mongoose from "mongoose";
-import { encrypt } from "../utils/encryption";
-
-export interface User {
-    fullName: string;
-    username: string;
-    email: string;
-    password: string;
-    role: string;
-    profilePicture: string;
-    isActive: boolean;
-    activationCode: string;
-}
+import crypto from "crypto";
+import { hashPassword } from "../utils/encryption";
+import type { User } from "../types/user";
 
 const Schema = mongoose.Schema;
 
@@ -21,11 +12,15 @@ const UserSchema = new Schema<User>({
     },
     username: {
         type: Schema.Types.String,
-        required: true 
+        required: true,
+        trim: true,
+        lowercase: true
     },
     email: {
         type: Schema.Types.String,
-        required: true
+        required: true,
+        trim: true,
+        lowercase: true
     },
     password: {
         type: Schema.Types.String,
@@ -47,17 +42,35 @@ const UserSchema = new Schema<User>({
     activationCode: {
         type: Schema.Types.String,
     },
+    activationCodeExpiresAt: {
+        type: Schema.Types.Date,
+    },
+    activationEmailSentAt: {
+        type: Schema.Types.Date,
+    },
 }, {timestamps: true});
 
-UserSchema.pre("save", function (next) {
+UserSchema.index({ username: 1 }, { unique: true, collation: { locale: "en", strength: 2 } });
+UserSchema.index({ email: 1 }, { unique: true, collation: { locale: "en", strength: 2 } });
+
+UserSchema.pre("save", async function () {
     const user = this;
-    user.password = encrypt(user.password);
-    next();
+    // Hash password hanya saat password baru atau diubah.
+    if (user.isModified("password")) user.password = await hashPassword(user.password);
+    // Akun baru mendapat kode aktivasi yang berlaku selama 24 jam.
+    if (user.isNew && !user.isActive && !user.activationCode) {
+        user.activationCode = crypto.randomBytes(32).toString("hex");
+        user.activationCodeExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    }
 });
 
 UserSchema.methods.toJSON = function () {
     const user = this.toObject();
+    // Field ini tidak boleh ikut keluar dalam respons API.
     delete user.password;
+    delete user.activationCode;
+    delete user.activationCodeExpiresAt;
+    delete user.activationEmailSentAt;
     return user;
 }
 const UserModel = mongoose.model("User", UserSchema);
