@@ -193,11 +193,11 @@
           },
           "username": {
             "type": "string",
-            "example": "ahmad2209"
+            "example": "Ahmad123"
           },
           "email": {
             "type": "string",
-            "example": "ahmad@example.com"
+            "example": "achmaddhani111@gmail.com"
           },
           "password": {
             "type": "string",
@@ -214,7 +214,7 @@
         "properties": {
           "email": {
             "type": "string",
-            "example": "ahmad@example.com"
+            "example": "achmaddhani111@gmail.com"
           }
         }
       },
@@ -223,7 +223,7 @@
         "properties": {
           "identifier": {
             "type": "string",
-            "example": "ahmad2209"
+            "example": "Ahmad123"
           },
           "password": {
             "type": "string",

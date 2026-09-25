@@ -29,16 +29,16 @@ const doc = {
         schemas: {
             RegisterRequest: {
                 fullName: "Ahmad Dani",
-                username: "ahmad2209",
-                email: "ahmad@example.com",
+                username: "Ahmad123",
+                email: "achmaddhani111@gmail.com",
                 password: "Ahmad123",
                 confirmPassword: "Ahmad123",
             },
             ResendActivationRequest: {
-                email: "ahmad@example.com",
+                email: "achmaddhani111@gmail.com",
             },
             LoginRequest: {
-                identifier: "ahmad2209",
+                identifier: "Ahmad123",
                 password: "Ahmad123",
             }
         }
