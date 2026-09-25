@@ -47,7 +47,6 @@ export default {
       try {
         await sendRegistrationActivation(result);
       } catch (mailError) {
-        console.error("Gagal mengirim email aktivasi:", mailError);
         return sendResponse(res, 202, "Akun dibuat, tetapi email aktivasi gagal dikirim. Minta pengiriman ulang email aktivasi.", result);
       }
 
