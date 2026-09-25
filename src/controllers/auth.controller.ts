@@ -57,7 +57,7 @@ export default {
         const duplicate = error as { code?: number; keyPattern?: Record<string, unknown> };
         if (duplicate.code === 11000) {
           const field = duplicate.keyPattern?.username ? "username" : "email";
-          const fieldLabel = duplicate.keyPattern?.username ? "Nama pengguna" : "Email";
+          const fieldLabel = duplicate.keyPattern?.username ? "username" : "Email";
           return sendResponse(res, 409, "Data yang Anda masukkan sudah terdaftar", null, {
             [field]: `${fieldLabel} sudah digunakan`
           });
