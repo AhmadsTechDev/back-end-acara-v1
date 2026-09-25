@@ -27,11 +27,11 @@ router.post("/auth/resend-activation",
   */
   authController.resendActivation
 );
-router.get("/auth/activation",
+router.post("/auth/activation",
   /* #swagger.tags = ['Autentikasi']
      #swagger.summary = 'Aktifkan akun dari tautan email'
      #swagger.description = 'Kode berlaku 24 jam dan hanya dapat digunakan sekali.'
-     #swagger.parameters['code'] = { in: 'query', required: true, description: 'Kode aktivasi dari email', schema: { type: 'string' } }
+     #swagger.requestBody = { required: true, content: { 'application/json': { schema: { type: 'object', required: ['code'], properties: { code: { type: 'string', description: 'Kode aktivasi dari email' } } } } } }
      #swagger.responses[200] = { description: 'Akun berhasil diaktifkan' }
      #swagger.responses[400] = { description: 'Kode tidak valid, kedaluwarsa, atau sudah digunakan' }
      #swagger.responses[500] = { description: 'Gagal mengaktifkan akun' }

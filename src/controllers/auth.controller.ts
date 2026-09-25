@@ -99,7 +99,7 @@ export default {
 
   async activation(req: Request, res: Response) {
     // Kode pada tautan email adalah 64 karakter heksadesimal.
-    const code = req.query.code;
+    const code = req.body?.code;
     if (typeof code !== "string" || !/^[a-f0-9]{64}$/.test(code)) {
       return sendResponse(res, 400, "Kode aktivasi tidak valid");
     }
