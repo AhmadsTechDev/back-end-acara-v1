@@ -56,11 +56,19 @@ export default {
     } catch (error) {
         const duplicate = error as { code?: number; keyPattern?: Record<string, unknown> };
         if (duplicate.code === 11000) {
-          const field = duplicate.keyPattern?.username ? "Nama pengguna" : "Email";
-          return sendResponse(res, 409, `${field} sudah digunakan`);
+          const field = duplicate.keyPattern?.username ? "username" : "email";
+          const fieldLabel = duplicate.keyPattern?.username ? "Nama pengguna" : "Email";
+          return sendResponse(res, 409, "Data yang Anda masukkan sudah terdaftar", null, {
+            [field]: `${fieldLabel} sudah digunakan`
+          });
         }
         if (error instanceof Yup.ValidationError) {
-          return sendResponse(res, 400, error.message);
+          // Yup error bisa punya field path
+          const fieldErrors: Record<string, string> = {};
+          if (error.path) {
+            fieldErrors[error.path] = error.message;
+          }
+          return sendResponse(res, 400, "Validasi gagal", null, fieldErrors);
         }
         console.error("Gagal mendaftarkan akun:", error);
         return sendResponse(res, 500, "Gagal mendaftarkan akun. Coba lagi nanti.");

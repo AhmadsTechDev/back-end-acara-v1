@@ -5,7 +5,8 @@ export const sendResponse = (
   res: Response,
   statusCode: number,
   message: string,
-  data: unknown = null
+  data: unknown = null,
+  errors?: Record<string, string>
 ) => {
-  return res.status(statusCode).json({ message, data });
+  return res.status(statusCode).json({ message, data, errors });
 };
