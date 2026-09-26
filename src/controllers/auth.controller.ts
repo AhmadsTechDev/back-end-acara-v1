@@ -90,7 +90,7 @@ export default {
     try {
       // Hasilnya sengaja sama untuk email yang tidak dikenal atau akun yang sudah aktif.
       await resendActivationEmail(email);
-      return sendResponse(res, 200, "Jika akun belum aktif, email aktivasi akan dikirim");
+      return sendResponse(res, 200, "Silakan periksa kotak masuk atau folder spam untuk email aktivasi akun Anda.");
     } catch (error) {
       console.error("Gagal memproses kirim ulang aktivasi:", error);
       return sendResponse(res, 500, "Permintaan gagal diproses. Coba lagi nanti.");
