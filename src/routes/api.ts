@@ -1,10 +1,16 @@
 import express  from "express";
 import authController from "../controllers/auth.controller";
 import authMiddleware from "../middlewares/auth.midleware";
+import {
+  activationLimiter,
+  loginLimiter,
+  registerLimiter,
+  resendActivationLimiter,
+} from "../middlewares/rate-limit.middleware";
 
 const router = express.Router();
 
-router.post("/auth/register",
+router.post("/auth/register", registerLimiter,
   /* #swagger.tags = ['Autentikasi']
      #swagger.summary = 'Daftarkan akun'
      #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/RegisterRequest' } } } }
@@ -16,7 +22,7 @@ router.post("/auth/register",
   */
   authController.register
 );
-router.post("/auth/resend-activation",
+router.post("/auth/resend-activation", resendActivationLimiter,
   /* #swagger.tags = ['Autentikasi']
      #swagger.summary = 'Kirim ulang email aktivasi'
      #swagger.description = 'Untuk akun belum aktif. Permintaan dibatasi satu kali per 60 detik; respons tidak mengungkap apakah email terdaftar.'
@@ -27,7 +33,7 @@ router.post("/auth/resend-activation",
   */
   authController.resendActivation
 );
-router.post("/auth/activation",
+router.post("/auth/activation", activationLimiter,
   /* #swagger.tags = ['Autentikasi']
      #swagger.summary = 'Aktifkan akun dari tautan email'
      #swagger.description = 'Kode berlaku 24 jam dan hanya dapat digunakan sekali.'
@@ -38,7 +44,7 @@ router.post("/auth/activation",
   */
   authController.activation
 );
-router.post("/auth/login",
+router.post("/auth/login", loginLimiter,
   /* #swagger.tags = ['Autentikasi']
      #swagger.summary = 'Masuk ke akun aktif'
      #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/LoginRequest' } } } }
@@ -54,7 +60,7 @@ router.get("/auth/me", authMiddleware,
      #swagger.summary = 'Ambil profil pengguna'
      #swagger.security = [{ bearerAuth: [] }]
      #swagger.responses[200] = { description: 'Profil pengguna' }
-     #swagger.responses[403] = { description: 'Token tidak valid atau tidak ada' }
+     #swagger.responses[401] = { description: 'Token tidak valid atau tidak ada' }
      #swagger.responses[404] = { description: 'Pengguna tidak ditemukan' }
      #swagger.responses[500] = { description: 'Gagal mengambil profil pengguna' }
   */
