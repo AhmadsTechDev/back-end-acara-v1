@@ -43,6 +43,11 @@ const doc = {
             },
             RemoveMediaRequest: {
                 fileUrl: "https://res.cloudinary.com/cloud-name/image/upload/v1234567890/nama-file.png",
+            },
+            CategoryRequest: {
+                name: "Musik",
+                description: "Kategori acara musik",
+                icon: "https://res.cloudinary.com/cloud-name/image/upload/v1234567890/music.png",
             }
         }
     }

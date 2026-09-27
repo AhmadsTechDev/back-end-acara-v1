@@ -3,7 +3,7 @@ import * as Yup from "yup";
 import UserModel from "../models/user.model";
 import { hashPassword, isLegacyPasswordHash, verifyPassword } from "../utils/encryption";
 import { generateToken } from "../utils/jwt";
-import { sendResponse } from "../utils/response";
+import response from "../utils/response";
 import { activateAccount, resendActivationEmail, sendRegistrationActivation } from "../services/activation.service";
 import type { IReqUser, LoginBody, RegisterBody } from "../types/auth";
 
@@ -47,17 +47,17 @@ export default {
       try {
         await sendRegistrationActivation(result);
       } catch (mailError) {
-        return sendResponse(res, 202, "Akun dibuat, tetapi email aktivasi gagal dikirim. Minta pengiriman ulang email aktivasi.", result);
+        return response.accepted(res, result, "Akun dibuat, tetapi email aktivasi gagal dikirim. Minta pengiriman ulang email aktivasi.");
       }
 
-      return sendResponse(res, 200, "Registrasi berhasil. Periksa email untuk mengaktifkan akun.", result);
+      return response.success(res, result, "Registrasi berhasil. Periksa email untuk mengaktifkan akun.");
 
     } catch (error) {
         const duplicate = error as { code?: number; keyPattern?: Record<string, unknown> };
         if (duplicate.code === 11000) {
           const field = duplicate.keyPattern?.username ? "username" : "email";
           const fieldLabel = duplicate.keyPattern?.username ? "username" : "Email";
-          return sendResponse(res, 409, "Data yang Anda masukkan sudah terdaftar", null, {
+          return response.conflict(res, "Data yang Anda masukkan sudah terdaftar", {
             [field]: `${fieldLabel} sudah digunakan`
           });
         }
@@ -67,10 +67,10 @@ export default {
           if (error.path) {
             fieldErrors[error.path] = error.message;
           }
-          return sendResponse(res, 400, "Validasi gagal", null, fieldErrors);
+          return response.badRequest(res, "Validasi gagal", fieldErrors);
         }
         console.error("Gagal mendaftarkan akun:", error);
-        return sendResponse(res, 500, "Gagal mendaftarkan akun. Coba lagi nanti.");
+        return response.error(res, error, "Gagal mendaftarkan akun. Coba lagi nanti.");
     }
   },
 
@@ -84,16 +84,16 @@ export default {
         .email("Format email tidak valid")
         .validate(req.body?.email)).toLowerCase();
     } catch (error) {
-      return sendResponse(res, 400, (error as Error).message);
+      return response.badRequest(res, (error as Error).message);
     }
 
     try {
       // Hasilnya sengaja sama untuk email yang tidak dikenal atau akun yang sudah aktif.
       await resendActivationEmail(email);
-      return sendResponse(res, 200, "Silakan periksa kotak masuk atau folder spam untuk email aktivasi akun Anda.");
+      return response.success(res, null, "Silakan periksa kotak masuk atau folder spam untuk email aktivasi akun Anda.");
     } catch (error) {
       console.error("Gagal memproses kirim ulang aktivasi:", error);
-      return sendResponse(res, 500, "Permintaan gagal diproses. Coba lagi nanti.");
+      return response.error(res, error, "Permintaan gagal diproses. Coba lagi nanti.");
     }
   },
 
@@ -101,20 +101,20 @@ export default {
     // Kode pada tautan email adalah 64 karakter heksadesimal.
     const code = req.body?.code;
     if (typeof code !== "string" || !/^[a-f0-9]{64}$/.test(code)) {
-      return sendResponse(res, 400, "Kode aktivasi tidak valid");
+      return response.badRequest(res, "Kode aktivasi tidak valid");
     }
 
     try {
       const activated = await activateAccount(code);
 
       if (!activated) {
-        return sendResponse(res, 400, "Kode aktivasi tidak valid, kedaluwarsa, atau sudah digunakan");
+        return response.badRequest(res, "Kode aktivasi tidak valid, kedaluwarsa, atau sudah digunakan");
       }
 
-      return sendResponse(res, 200, "Akun berhasil diaktifkan");
+      return response.success(res, null, "Akun berhasil diaktifkan");
     } catch (error) {
       console.error("Gagal mengaktifkan akun:", error);
-      return sendResponse(res, 500, "Gagal mengaktifkan akun");
+      return response.error(res, error, "Gagal mengaktifkan akun");
     }
   },
 
@@ -123,7 +123,7 @@ export default {
     const {identifier, password} = (req.body ?? {}) as LoginBody;
     try {
       if (typeof identifier !== "string" || !identifier.trim() || typeof password !== "string" || !password) {
-        return sendResponse(res, 400, "Nama pengguna atau email dan kata sandi wajib diisi");
+        return response.badRequest(res, "Nama pengguna atau email dan kata sandi wajib diisi");
       }
       const normalizedIdentifier = identifier.trim().toLowerCase();
       const userByIdentifier = await UserModel.findOne({
@@ -138,18 +138,18 @@ export default {
       }).collation({ locale: "en", strength: 2 });
 
       if (!userByIdentifier) {
-        return sendResponse(res, 403, "Nama pengguna, email, atau kata sandi salah");
+        return response.forbidden(res, "Nama pengguna, email, atau kata sandi salah");
       }
 
       const validatePassword = await verifyPassword(password, userByIdentifier.password);
 
       if (!validatePassword) {
-        return sendResponse(res, 403, "Nama pengguna, email, atau kata sandi salah");
+        return response.forbidden(res, "Nama pengguna, email, atau kata sandi salah");
       }
 
       if (!userByIdentifier.isActive) {
         // Login hanya boleh berhasil setelah tautan aktivasi dipakai.
-        return sendResponse(res, 403, "Akun belum diaktifkan. Periksa email Anda untuk tautan aktivasi");
+        return response.forbidden(res, "Akun belum diaktifkan. Periksa email Anda untuk tautan aktivasi");
       }
 
       if (isLegacyPasswordHash(userByIdentifier.password)) {
@@ -167,11 +167,11 @@ export default {
       });
 
 
-      return sendResponse(res, 200, "Berhasil masuk", token);
+      return response.success(res, token, "Berhasil masuk");
 
     } catch (error) {
       console.error("Gagal masuk:", error);
-      return sendResponse(res, 500, "Gagal masuk. Coba lagi nanti.");
+      return response.error(res, error, "Gagal masuk. Coba lagi nanti.");
     }
   },
   async me(req: IReqUser, res: Response) {
@@ -179,13 +179,14 @@ export default {
       const user = req.user;
       const result = await UserModel.findById(user?.id);
       if (!result) {
-        return sendResponse(res, 404, "Pengguna tidak ditemukan");
+        return response.notFound(res, "Pengguna tidak ditemukan");
       }
-      return sendResponse(res, 200, "Profil pengguna berhasil diambil", result);
+      return response.success(res, result, "Profil pengguna berhasil diambil");
 
     } catch (error) {
       console.error("Gagal mengambil profil pengguna:", error);
-      return sendResponse(res, 500, "Gagal mengambil profil pengguna. Coba lagi nanti.");
+      return response.error(res, error, "Gagal mengambil profil pengguna. Coba lagi nanti.");
     }
   }
 };
+

@@ -5,7 +5,7 @@ import db from "./utils/database";
 import docs from "./docs/route";
 import cors from "cors";
 import helmet from "helmet";
-import { sendResponse } from "./utils/response";
+import response from "./utils/response";
 import { CLIENT_HOST } from "./utils/env";
 
 async function init() {
@@ -21,8 +21,8 @@ async function init() {
 
     const port = 3000;
 
-    app.get("/", (req, res) => {
-      return sendResponse(res, 200, "Selamat datang di API Acara");
+    app.get("/", (_req, res) => {
+      return response.success(res, null, "Selamat datang di API Acara");
     });
 
     app.use("/api", router);

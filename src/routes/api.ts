@@ -1,5 +1,6 @@
 import express from "express";
 import authController from "../controllers/auth.controller";
+import categoryController from "../controllers/category.controller";
 import mediaController from "../controllers/media.controller";
 import authMiddleware from "../middlewares/auth.midleware";
 import {
@@ -129,4 +130,54 @@ router.delete(
 
 
 
+router.post(
+  "/categories",
+  /* #swagger.tags = ['Kategori']
+     #swagger.summary = 'Buat kategori'
+     #swagger.security = [{ bearerAuth: [] }]
+     #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/CategoryRequest' } } } }
+  */
+  authMiddleware,
+  aclMiddeware([ROLES.ADMIN]),
+  categoryController.create
+);
+router.get(
+  "/categories",
+  /* #swagger.tags = ['Kategori']
+     #swagger.summary = 'Ambil kategori dengan pagination'
+     #swagger.parameters['page'] = { in: 'query', type: 'integer', minimum: 1, default: 1 }
+     #swagger.parameters['limit'] = { in: 'query', type: 'integer', minimum: 1, maximum: 100, default: 10 }
+     #swagger.parameters['search'] = { in: 'query', type: 'string' }
+  */
+  categoryController.findAll
+);
+router.get(
+  "/categories/:id",
+  /* #swagger.tags = ['Kategori']
+     #swagger.summary = 'Ambil satu kategori'
+  */
+  categoryController.findOne
+);
+router.put(
+  "/categories/:id",
+  /* #swagger.tags = ['Kategori']
+     #swagger.summary = 'Perbarui kategori'
+     #swagger.security = [{ bearerAuth: [] }]
+     #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/CategoryRequest' } } } }
+  */
+  authMiddleware,
+  aclMiddeware([ROLES.ADMIN]),
+  categoryController.update
+);
+router.delete(
+  "/categories/:id",
+  /* #swagger.tags = ['Kategori']
+     #swagger.summary = 'Hapus kategori'
+     #swagger.security = [{ bearerAuth: [] }]
+  */
+  authMiddleware,
+  aclMiddeware([ROLES.ADMIN]),
+  categoryController.remove
+);
 export default router;
+
