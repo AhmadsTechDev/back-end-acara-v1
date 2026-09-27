@@ -34,18 +34,14 @@ export default {
   },
 
   async remove(req: IReqUser, res: Response) {
-    const { publicId, resourceType = "image" } = req.body ?? {};
+    const { fileUrl } = req.body ?? {};
 
-    if (typeof publicId !== "string" || !publicId.trim()) {
-      return sendResponse(res, 400, "Public ID wajib diisi");
-    }
-
-    if (!["image", "video", "raw"].includes(resourceType)) {
-      return sendResponse(res, 400, "Tipe resource tidak valid");
+    if (typeof fileUrl !== "string" || !fileUrl.trim()) {
+      return sendResponse(res, 400, "URL file wajib diisi");
     }
 
     try {
-      const result = await uploader.remove(publicId.trim(), resourceType);
+      const result = await uploader.remove(fileUrl.trim());
       if (result.result === "not found") {
         return sendResponse(res, 404, "File tidak ditemukan");
       }
@@ -53,7 +49,7 @@ export default {
       return sendResponse(res, 200, "File berhasil dihapus", result);
     } catch (error) {
       console.error("Gagal menghapus file:", error);
-      return sendResponse(res, 500, "File gagal dihapus");
+      return sendResponse(res, 400, "URL file Cloudinary tidak valid");
     }
   },
 };

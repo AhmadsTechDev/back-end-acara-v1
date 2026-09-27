@@ -18,7 +18,38 @@ const toDataURL = (file: Express.Multer.File) => {
   const b64 = Buffer.from(file.buffer).toString("base64");
   const dataURL = `data:${file.mimetype};base64,${b64}`;
   return dataURL;
-}
+};
+
+const getFileInfoFromUrl = (fileUrl: string) => {
+  const url = new URL(fileUrl);
+  const pathParts = url.pathname.split("/").filter(Boolean);
+  const uploadIndex = pathParts.indexOf("upload");
+  const resourceType = pathParts[uploadIndex - 1];
+
+  if (
+    !url.hostname.endsWith("cloudinary.com") ||
+    uploadIndex < 1 ||
+    !["image", "video", "raw"].includes(resourceType)
+  ) {
+    throw new Error("URL Cloudinary tidak valid");
+  }
+
+  const publicIdParts = pathParts.slice(uploadIndex + 1);
+  if (/^v\d+$/.test(publicIdParts[0] ?? "")) {
+    publicIdParts.shift();
+  }
+
+  const lastPart = publicIdParts.pop();
+  if (!lastPart) {
+    throw new Error("Public ID tidak ditemukan");
+  }
+
+  publicIdParts.push(lastPart.replace(/\.[^/.]+$/, ""));
+  return {
+    publicId: decodeURIComponent(publicIdParts.join("/")),
+    resourceType: resourceType as "image" | "video" | "raw",
+  };
+};
 
 export default {
   async uploadSingle(file: Express.Multer.File) {
@@ -33,10 +64,8 @@ export default {
     return Promise.all(uploadBatch);
   },
 
-  async remove(
-    publicId: string,
-    resourceType: "image" | "video" | "raw" = "image"
-  ) {
+  async remove(fileUrl: string) {
+    const { publicId, resourceType } = getFileInfoFromUrl(fileUrl);
     return cloudinary.uploader.destroy(publicId, {
       resource_type: resourceType,
     });

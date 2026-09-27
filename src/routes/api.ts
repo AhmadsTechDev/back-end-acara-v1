@@ -113,15 +113,14 @@ router.delete(
   "/media/remove",
   /* #swagger.tags = ['Media']
      #swagger.summary = 'Hapus file'
-     #swagger.description = 'Gunakan public_id dan resource_type yang diterima dari hasil upload Cloudinary.'
+     #swagger.description = 'Kirim secure_url yang diterima dari hasil upload Cloudinary melalui properti fileUrl.'
      #swagger.security = [{ bearerAuth: [] }]
      #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/RemoveMediaRequest' } } } }
      #swagger.responses[200] = { description: 'File berhasil dihapus' }
-     #swagger.responses[400] = { description: 'Public ID atau tipe resource tidak valid' }
+     #swagger.responses[400] = { description: 'URL file kosong atau URL Cloudinary tidak valid' }
      #swagger.responses[401] = { description: 'Token tidak valid atau tidak ada' }
      #swagger.responses[403] = { description: 'Akses ditolak' }
      #swagger.responses[404] = { description: 'File tidak ditemukan' }
-     #swagger.responses[500] = { description: 'File gagal dihapus' }
   */
   authMiddleware,
   aclMiddeware([ROLES.ADMIN, ROLES.USER]),

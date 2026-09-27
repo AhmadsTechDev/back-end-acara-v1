@@ -298,13 +298,13 @@
           "Media"
         ],
         "summary": "Hapus file",
-        "description": "Gunakan public_id dan resource_type yang diterima dari hasil upload Cloudinary.",
+        "description": "Kirim secure_url yang diterima dari hasil upload Cloudinary melalui properti fileUrl.",
         "responses": {
           "200": {
             "description": "File berhasil dihapus"
           },
           "400": {
-            "description": "Public ID atau tipe resource tidak valid"
+            "description": "URL file kosong atau URL Cloudinary tidak valid"
           },
           "401": {
             "description": "Token tidak valid atau tidak ada"
@@ -314,9 +314,6 @@
           },
           "404": {
             "description": "File tidak ditemukan"
-          },
-          "500": {
-            "description": "File gagal dihapus"
           }
         },
         "security": [
@@ -396,13 +393,9 @@
       "RemoveMediaRequest": {
         "type": "object",
         "properties": {
-          "publicId": {
+          "fileUrl": {
             "type": "string",
-            "example": "folder/nama-file"
-          },
-          "resourceType": {
-            "type": "string",
-            "example": "image"
+            "example": "https://res.cloudinary.com/cloud-name/image/upload/v1234567890/nama-file.png"
           }
         }
       }

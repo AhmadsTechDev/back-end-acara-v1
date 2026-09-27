@@ -42,8 +42,7 @@ const doc = {
                 password: "Ahmad123",
             },
             RemoveMediaRequest: {
-                publicId: "folder/nama-file",
-                resourceType: "image",
+                fileUrl: "https://res.cloudinary.com/cloud-name/image/upload/v1234567890/nama-file.png",
             }
         }
     }
