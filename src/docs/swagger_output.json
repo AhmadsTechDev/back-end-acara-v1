@@ -83,23 +83,12 @@
       }
     },
     "/auth/activation": {
-      "get": {
+      "post": {
         "tags": [
           "Autentikasi"
         ],
         "summary": "Aktifkan akun dari tautan email",
         "description": "Kode berlaku 24 jam dan hanya dapat digunakan sekali.",
-        "parameters": [
-          {
-            "name": "code",
-            "in": "query",
-            "required": true,
-            "description": "Kode aktivasi dari email",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "Akun berhasil diaktifkan"
@@ -109,6 +98,25 @@
           },
           "500": {
             "description": "Gagal mengaktifkan akun"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "Kode aktivasi dari email"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -157,7 +165,7 @@
           "200": {
             "description": "Profil pengguna"
           },
-          "403": {
+          "401": {
             "description": "Token tidak valid atau tidak ada"
           },
           "404": {
@@ -172,6 +180,160 @@
             "bearerAuth": []
           }
         ]
+      }
+    },
+    "/media/upload-single": {
+      "post": {
+        "tags": [
+          "Media"
+        ],
+        "summary": "Unggah satu file",
+        "description": "Menerima gambar, video, PDF, atau dokumen lain dengan ukuran maksimal 5 MB.",
+        "responses": {
+          "200": {
+            "description": "File berhasil diunggah"
+          },
+          "400": {
+            "description": "File tidak ditemukan"
+          },
+          "401": {
+            "description": "Token tidak valid atau tidak ada"
+          },
+          "403": {
+            "description": "Akses ditolak"
+          },
+          "413": {
+            "description": "Ukuran file melebihi batas"
+          },
+          "500": {
+            "description": "File gagal diunggah"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/media/upload-multiple": {
+      "post": {
+        "tags": [
+          "Media"
+        ],
+        "summary": "Unggah beberapa file",
+        "description": "Menerima maksimal 10 file dengan ukuran maksimal 5 MB per file.",
+        "responses": {
+          "200": {
+            "description": "File berhasil diunggah"
+          },
+          "400": {
+            "description": "File tidak ditemukan"
+          },
+          "401": {
+            "description": "Token tidak valid atau tidak ada"
+          },
+          "403": {
+            "description": "Akses ditolak"
+          },
+          "413": {
+            "description": "Ukuran atau jumlah file melebihi batas"
+          },
+          "500": {
+            "description": "File gagal diunggah"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "files"
+                ],
+                "properties": {
+                  "files": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/media/remove": {
+      "delete": {
+        "tags": [
+          "Media"
+        ],
+        "summary": "Hapus file",
+        "description": "Gunakan public_id dan resource_type yang diterima dari hasil upload Cloudinary.",
+        "responses": {
+          "200": {
+            "description": "File berhasil dihapus"
+          },
+          "400": {
+            "description": "Public ID atau tipe resource tidak valid"
+          },
+          "401": {
+            "description": "Token tidak valid atau tidak ada"
+          },
+          "403": {
+            "description": "Akses ditolak"
+          },
+          "404": {
+            "description": "File tidak ditemukan"
+          },
+          "500": {
+            "description": "File gagal dihapus"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveMediaRequest"
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -228,6 +390,19 @@
           "password": {
             "type": "string",
             "example": "Ahmad123"
+          }
+        }
+      },
+      "RemoveMediaRequest": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string",
+            "example": "folder/nama-file"
+          },
+          "resourceType": {
+            "type": "string",
+            "example": "image"
           }
         }
       }

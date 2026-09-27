@@ -1,5 +1,6 @@
-import express  from "express";
+import express from "express";
 import authController from "../controllers/auth.controller";
+import mediaController from "../controllers/media.controller";
 import authMiddleware from "../middlewares/auth.midleware";
 import {
   activationLimiter,
@@ -7,6 +8,9 @@ import {
   registerLimiter,
   resendActivationLimiter,
 } from "../middlewares/rate-limit.middleware";
+import aclMiddeware from "../middlewares/acl.middeware";
+import { ROLES } from "../utils/constant";
+import mediaMiddleware from "../middlewares/media.middleware";
 
 const router = express.Router();
 
@@ -66,5 +70,64 @@ router.get("/auth/me", authMiddleware,
   */
   authController.me
 );
+
+router.post(
+  "/media/upload-single",
+  /* #swagger.tags = ['Media']
+     #swagger.summary = 'Unggah satu file'
+     #swagger.description = 'Menerima gambar, video, PDF, atau dokumen lain dengan ukuran maksimal 5 MB.'
+     #swagger.security = [{ bearerAuth: [] }]
+     #swagger.requestBody = { required: true, content: { 'multipart/form-data': { schema: { type: 'object', required: ['file'], properties: { file: { type: 'string', format: 'binary' } } } } } }
+     #swagger.responses[200] = { description: 'File berhasil diunggah' }
+     #swagger.responses[400] = { description: 'File tidak ditemukan' }
+     #swagger.responses[401] = { description: 'Token tidak valid atau tidak ada' }
+     #swagger.responses[403] = { description: 'Akses ditolak' }
+     #swagger.responses[413] = { description: 'Ukuran file melebihi batas' }
+     #swagger.responses[500] = { description: 'File gagal diunggah' }
+  */
+  authMiddleware,
+  aclMiddeware([ROLES.ADMIN, ROLES.USER]),
+  mediaMiddleware.single("file"),
+  mediaController.single
+);
+router.post(
+  "/media/upload-multiple",
+  /* #swagger.tags = ['Media']
+     #swagger.summary = 'Unggah beberapa file'
+     #swagger.description = 'Menerima maksimal 10 file dengan ukuran maksimal 5 MB per file.'
+     #swagger.security = [{ bearerAuth: [] }]
+     #swagger.requestBody = { required: true, content: { 'multipart/form-data': { schema: { type: 'object', required: ['files'], properties: { files: { type: 'array', maxItems: 10, items: { type: 'string', format: 'binary' } } } } } } }
+     #swagger.responses[200] = { description: 'File berhasil diunggah' }
+     #swagger.responses[400] = { description: 'File tidak ditemukan' }
+     #swagger.responses[401] = { description: 'Token tidak valid atau tidak ada' }
+     #swagger.responses[403] = { description: 'Akses ditolak' }
+     #swagger.responses[413] = { description: 'Ukuran atau jumlah file melebihi batas' }
+     #swagger.responses[500] = { description: 'File gagal diunggah' }
+  */
+  authMiddleware,
+  aclMiddeware([ROLES.ADMIN, ROLES.USER]),
+  mediaMiddleware.multiple("files"),
+  mediaController.multiple
+);
+router.delete(
+  "/media/remove",
+  /* #swagger.tags = ['Media']
+     #swagger.summary = 'Hapus file'
+     #swagger.description = 'Gunakan public_id dan resource_type yang diterima dari hasil upload Cloudinary.'
+     #swagger.security = [{ bearerAuth: [] }]
+     #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/RemoveMediaRequest' } } } }
+     #swagger.responses[200] = { description: 'File berhasil dihapus' }
+     #swagger.responses[400] = { description: 'Public ID atau tipe resource tidak valid' }
+     #swagger.responses[401] = { description: 'Token tidak valid atau tidak ada' }
+     #swagger.responses[403] = { description: 'Akses ditolak' }
+     #swagger.responses[404] = { description: 'File tidak ditemukan' }
+     #swagger.responses[500] = { description: 'File gagal dihapus' }
+  */
+  authMiddleware,
+  aclMiddeware([ROLES.ADMIN, ROLES.USER]),
+  mediaController.remove
+);
+
+
 
 export default router;

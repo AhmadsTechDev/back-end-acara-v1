@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import crypto from "crypto";
 import { hashPassword } from "../utils/encryption";
 import type { User } from "../types/user";
+import { ROLES } from "../utils/constant";
 
 const Schema = mongoose.Schema;
 
@@ -28,8 +29,8 @@ const UserSchema = new Schema<User>({
     },
     role: {
         type: Schema.Types.String,
-        enum: ["admin", "user"],
-        default: "user"
+        enum: [ROLES.ADMIN, ROLES.USER],
+        default: ROLES.USER   
     },
     profilePicture: {
         type: Schema.Types.String,

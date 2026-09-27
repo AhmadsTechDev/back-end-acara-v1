@@ -40,6 +40,10 @@ const doc = {
             LoginRequest: {
                 identifier: "Ahmad123",
                 password: "Ahmad123",
+            },
+            RemoveMediaRequest: {
+                publicId: "folder/nama-file",
+                resourceType: "image",
             }
         }
     }
