@@ -489,6 +489,324 @@
           }
         ]
       }
+    },
+    "/events": {
+      "post": {
+        "tags": [
+          "Event"
+        ],
+        "summary": "Buat event",
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Event"
+        ],
+        "summary": "Ambil event dengan pagination",
+        "description": "",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "minimum": 1,
+            "default": 1,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/events/slug/{slug}": {
+      "get": {
+        "tags": [
+          "Event"
+        ],
+        "summary": "Ambil event berdasarkan slug",
+        "description": "",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/events/{id}": {
+      "get": {
+        "tags": [
+          "Event"
+        ],
+        "summary": "Ambil satu event",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Event"
+        ],
+        "summary": "Perbarui event",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Event"
+        ],
+        "summary": "Hapus event",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/regions": {
+      "get": {
+        "tags": [
+          "Wilayah"
+        ],
+        "summary": "Ambil seluruh provinsi",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Daftar provinsi berhasil diambil"
+          },
+          "500": {
+            "description": "Daftar provinsi gagal diambil"
+          }
+        }
+      }
+    },
+    "/regions/{id}/province": {
+      "get": {
+        "tags": [
+          "Wilayah"
+        ],
+        "summary": "Ambil provinsi berdasarkan ID",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ID provinsi"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Provinsi berhasil diambil"
+          },
+          "500": {
+            "description": "Provinsi gagal diambil"
+          }
+        }
+      }
+    },
+    "/regions/{id}/regency": {
+      "get": {
+        "tags": [
+          "Wilayah"
+        ],
+        "summary": "Ambil kabupaten atau kota berdasarkan ID provinsi",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ID provinsi"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar kabupaten atau kota berhasil diambil"
+          },
+          "500": {
+            "description": "Daftar kabupaten atau kota gagal diambil"
+          }
+        }
+      }
+    },
+    "/regions/{id}/district": {
+      "get": {
+        "tags": [
+          "Wilayah"
+        ],
+        "summary": "Ambil kecamatan berdasarkan ID kabupaten atau kota",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ID kabupaten atau kota"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar kecamatan berhasil diambil"
+          },
+          "500": {
+            "description": "Daftar kecamatan gagal diambil"
+          }
+        }
+      }
+    },
+    "/regions/{id}/village": {
+      "get": {
+        "tags": [
+          "Wilayah"
+        ],
+        "summary": "Ambil desa atau kelurahan berdasarkan ID kecamatan",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ID kecamatan"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar desa atau kelurahan berhasil diambil"
+          },
+          "500": {
+            "description": "Daftar desa atau kelurahan gagal diambil"
+          }
+        }
+      }
+    },
+    "/regions-search": {
+      "get": {
+        "tags": [
+          "Wilayah"
+        ],
+        "summary": "Cari wilayah berdasarkan nama kota",
+        "description": "",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "Nama kota yang dicari",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hasil pencarian wilayah berhasil diambil"
+          },
+          "500": {
+            "description": "Pencarian wilayah gagal"
+          }
+        }
+      }
     }
   },
   "components": {

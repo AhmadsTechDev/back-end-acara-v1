@@ -1,6 +1,7 @@
 import express from "express";
 import authController from "../controllers/auth.controller";
 import categoryController from "../controllers/category.controller";
+import eventController from "../controllers/event.controller";
 import mediaController from "../controllers/media.controller";
 import regionController from "../controllers/region.controller";
 import authMiddleware from "../middlewares/auth.midleware";
@@ -181,12 +182,120 @@ router.delete(
   categoryController.remove
 );
 
-router.get("/regions", regionController.getAllProvinces);
-router.get("/regions/:id/province", regionController.getProvince);
-router.get("/regions/:id/regency", regionController.getRegency);
-router.get("/regions/:id/district", regionController.getDistrict);
-router.get("/regions/:id/village", regionController.getVillage);
-router.get("/regions-search", regionController.findByCity);
+router.post(
+  "/events",
+  /* #swagger.tags = ['Event']
+     #swagger.summary = 'Buat event'
+     #swagger.security = [{ bearerAuth: [] }]
+  */
+  authMiddleware,
+  aclMiddeware([ROLES.ADMIN]),
+  eventController.create,
+);
+router.get(
+  "/events",
+  /* #swagger.tags = ['Event']
+     #swagger.summary = 'Ambil event dengan pagination'
+     #swagger.parameters['page'] = { in: 'query', type: 'integer', minimum: 1, default: 1 }
+     #swagger.parameters['limit'] = { in: 'query', type: 'integer', minimum: 1, maximum: 100, default: 10 }
+     #swagger.parameters['search'] = { in: 'query', type: 'string' }
+  */
+  eventController.findAll,
+);
+router.get(
+  "/events/slug/:slug",
+  /* #swagger.tags = ['Event']
+     #swagger.summary = 'Ambil event berdasarkan slug'
+  */
+  eventController.findOneBySlug,
+);
+router.get(
+  "/events/:id",
+  /* #swagger.tags = ['Event']
+     #swagger.summary = 'Ambil satu event'
+  */
+  eventController.findOne,
+);
+router.put(
+  "/events/:id",
+  /* #swagger.tags = ['Event']
+     #swagger.summary = 'Perbarui event'
+     #swagger.security = [{ bearerAuth: [] }]
+  */
+  authMiddleware,
+  aclMiddeware([ROLES.ADMIN]),
+  eventController.update,
+);
+router.delete(
+  "/events/:id",
+  /* #swagger.tags = ['Event']
+     #swagger.summary = 'Hapus event'
+     #swagger.security = [{ bearerAuth: [] }]
+  */
+  authMiddleware,
+  aclMiddeware([ROLES.ADMIN]),
+  eventController.remove,
+);
+
+router.get(
+  "/regions",
+  /* #swagger.tags = ['Wilayah']
+     #swagger.summary = 'Ambil seluruh provinsi'
+     #swagger.responses[200] = { description: 'Daftar provinsi berhasil diambil' }
+     #swagger.responses[500] = { description: 'Daftar provinsi gagal diambil' }
+  */
+  regionController.getAllProvinces,
+);
+router.get(
+  "/regions/:id/province",
+  /* #swagger.tags = ['Wilayah']
+     #swagger.summary = 'Ambil provinsi berdasarkan ID'
+     #swagger.parameters['id'] = { in: 'path', required: true, type: 'integer', description: 'ID provinsi' }
+     #swagger.responses[200] = { description: 'Provinsi berhasil diambil' }
+     #swagger.responses[500] = { description: 'Provinsi gagal diambil' }
+  */
+  regionController.getProvince,
+);
+router.get(
+  "/regions/:id/regency",
+  /* #swagger.tags = ['Wilayah']
+     #swagger.summary = 'Ambil kabupaten atau kota berdasarkan ID provinsi'
+     #swagger.parameters['id'] = { in: 'path', required: true, type: 'integer', description: 'ID provinsi' }
+     #swagger.responses[200] = { description: 'Daftar kabupaten atau kota berhasil diambil' }
+     #swagger.responses[500] = { description: 'Daftar kabupaten atau kota gagal diambil' }
+  */
+  regionController.getRegency,
+);
+router.get(
+  "/regions/:id/district",
+  /* #swagger.tags = ['Wilayah']
+     #swagger.summary = 'Ambil kecamatan berdasarkan ID kabupaten atau kota'
+     #swagger.parameters['id'] = { in: 'path', required: true, type: 'integer', description: 'ID kabupaten atau kota' }
+     #swagger.responses[200] = { description: 'Daftar kecamatan berhasil diambil' }
+     #swagger.responses[500] = { description: 'Daftar kecamatan gagal diambil' }
+  */
+  regionController.getDistrict,
+);
+router.get(
+  "/regions/:id/village",
+  /* #swagger.tags = ['Wilayah']
+     #swagger.summary = 'Ambil desa atau kelurahan berdasarkan ID kecamatan'
+     #swagger.parameters['id'] = { in: 'path', required: true, type: 'integer', description: 'ID kecamatan' }
+     #swagger.responses[200] = { description: 'Daftar desa atau kelurahan berhasil diambil' }
+     #swagger.responses[500] = { description: 'Daftar desa atau kelurahan gagal diambil' }
+  */
+  regionController.getVillage,
+);
+router.get(
+  "/regions-search",
+  /* #swagger.tags = ['Wilayah']
+     #swagger.summary = 'Cari wilayah berdasarkan nama kota'
+     #swagger.parameters['name'] = { in: 'query', required: true, type: 'string', description: 'Nama kota yang dicari' }
+     #swagger.responses[200] = { description: 'Hasil pencarian wilayah berhasil diambil' }
+     #swagger.responses[500] = { description: 'Pencarian wilayah gagal' }
+  */
+  regionController.findByCity,
+);
 
 export default router;
 

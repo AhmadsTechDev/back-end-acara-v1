@@ -1,103 +1,142 @@
 import { Response } from "express";
+import { FilterQuery, isValidObjectId } from "mongoose";
+import EventModel, {
+  Event,
+  eventDAO,
+  eventUpdateDAO,
+} from "../models/event.model";
 import { IReqUser } from "../types/auth";
 import { IPaginationQuery } from "../types/pagination";
 import response from "../utils/response";
-import EventModel, { eventDAO, TEvent } from "../models/event.model";
-import { FilterQuery } from "mongoose";
 
 export default {
   async create(req: IReqUser, res: Response) {
     try {
-      const payload = { ...req.body, createdBy: req.user?.id } as TEvent;
-      await eventDAO.validate(payload);
+      const payload = await eventDAO.validate(
+        { ...req.body, createdBy: req.user?.id },
+        { abortEarly: false, stripUnknown: true },
+      );
       const result = await EventModel.create(payload);
-      response.success(res, result, "Success create an event");
+      return response.success(res, result, "Event berhasil dibuat");
     } catch (error) {
-      response.error(res, error, "Failed to create an event");
+      return response.error(res, error, "Event gagal dibuat");
     }
   },
 
   async findAll(req: IReqUser, res: Response) {
     try {
-      const {
-        page = 1,
-        limit = 10,
-        search,
-      } = req.query as unknown as IPaginationQuery;
+      const { page = 1, limit = 10, search } =
+        req.query as unknown as IPaginationQuery;
+      const currentPage = Math.max(Number(page) || 1, 1);
+      const pageSize = Math.min(Math.max(Number(limit) || 10, 1), 100);
+      const query: FilterQuery<Event> = {};
 
-      const query: FilterQuery<TEvent> = {};
-
-      if (search) {
-        Object.assign(query, {
-          ...query,
-          $text: {
-            $search: search,
-          },
-        });
+      if (typeof search === "string" && search.trim()) {
+        query.$text = { $search: search.trim() };
       }
 
-      const result = await EventModel.find(query)
-        .limit(limit)
-        .skip((page - 1) * limit)
-        .sort({ createdAt: -1 })
-        .exec();
+      const [result, total] = await Promise.all([
+        EventModel.find(query)
+          .populate("category", "name")
+          .populate("createdBy", "fullName username")
+          .skip((currentPage - 1) * pageSize)
+          .limit(pageSize)
+          .sort({ createdAt: -1 })
+          .exec(),
+        EventModel.countDocuments(query),
+      ]);
 
-      const count = await EventModel.countDocuments(query);
-
-      response.pagination(
+      return response.pagination(
         res,
         result,
         {
-          current: page,
-          total: count,
-          totalPages: Math.ceil(count / limit),
+          current: currentPage,
+          total,
+          totalPages: Math.ceil(total / pageSize),
         },
-        "Success fetch all events",
+        "Event berhasil diambil",
       );
     } catch (error) {
-      response.error(res, error, "Failed find all events");
+      return response.error(res, error, "Event gagal diambil");
     }
   },
 
   async findOne(req: IReqUser, res: Response) {
     try {
       const { id } = req.params;
-      const result = await EventModel.findById(id);
-      response.success(res, result, "Success find one event");
+      if (!isValidObjectId(id)) {
+        return response.badRequest(res, "ID event tidak valid");
+      }
+
+      const result = await EventModel.findById(id)
+        .populate("category", "name")
+        .populate("createdBy", "fullName username");
+      if (!result) {
+        return response.notFound(res, "Event tidak ditemukan");
+      }
+
+      return response.success(res, result, "Event berhasil diambil");
     } catch (error) {
-      response.error(res, error, "Failed to find one event");
+      return response.error(res, error, "Event gagal diambil");
     }
   },
 
   async update(req: IReqUser, res: Response) {
     try {
       const { id } = req.params;
-      const result = await EventModel.findByIdAndUpdate(id, req.body, {
-        new: true,
+      if (!isValidObjectId(id)) {
+        return response.badRequest(res, "ID event tidak valid");
+      }
+
+      const payload = await eventUpdateDAO.validate(req.body, {
+        abortEarly: false,
+        stripUnknown: true,
       });
-      response.success(res, result, "Success update an event");
+      const result = await EventModel.findByIdAndUpdate(id, payload, {
+        new: true,
+        runValidators: true,
+      });
+      if (!result) {
+        return response.notFound(res, "Event tidak ditemukan");
+      }
+
+      return response.success(res, result, "Event berhasil diperbarui");
     } catch (error) {
-      response.error(res, error, "Failed to update an event");
+      return response.error(res, error, "Event gagal diperbarui");
     }
   },
 
   async remove(req: IReqUser, res: Response) {
     try {
       const { id } = req.params;
-      const result = await EventModel.findByIdAndDelete(id, { new: true });
-      response.success(res, result, "Success delete an event");
+      if (!isValidObjectId(id)) {
+        return response.badRequest(res, "ID event tidak valid");
+      }
+
+      const result = await EventModel.findByIdAndDelete(id);
+      if (!result) {
+        return response.notFound(res, "Event tidak ditemukan");
+      }
+
+      return response.success(res, result, "Event berhasil dihapus");
     } catch (error) {
-      response.error(res, error, "Failed to delete an event");
+      return response.error(res, error, "Event gagal dihapus");
     }
   },
 
   async findOneBySlug(req: IReqUser, res: Response) {
     try {
       const { slug } = req.params;
-      const result = await EventModel.findOne({ slug });
-      response.success(res, result, "Success find one event by slug");
+      const result = await EventModel.findOne({ slug })
+        .populate("category", "name")
+        .populate("createdBy", "fullName username");
+      if (!result) {
+        return response.notFound(res, "Event tidak ditemukan");
+      }
+
+      return response.success(res, result, "Event berhasil diambil");
     } catch (error) {
-      response.error(res, error, "Failed to find one event by slug");
+      return response.error(res, error, "Event gagal diambil");
     }
   },
 };
