@@ -133,7 +133,7 @@ router.delete(
 
 
 router.post(
-  "/categories",
+  "/category",
   /* #swagger.tags = ['Kategori']
      #swagger.summary = 'Buat kategori'
      #swagger.security = [{ bearerAuth: [] }]
@@ -144,7 +144,7 @@ router.post(
   categoryController.create
 );
 router.get(
-  "/categories",
+  "/category",
   /* #swagger.tags = ['Kategori']
      #swagger.summary = 'Ambil kategori dengan pagination'
      #swagger.parameters['page'] = { in: 'query', type: 'integer', minimum: 1, default: 1 }
@@ -154,14 +154,14 @@ router.get(
   categoryController.findAll
 );
 router.get(
-  "/categories/:id",
+  "/category/:id",
   /* #swagger.tags = ['Kategori']
      #swagger.summary = 'Ambil satu kategori'
   */
   categoryController.findOne
 );
 router.put(
-  "/categories/:id",
+  "/category/:id",
   /* #swagger.tags = ['Kategori']
      #swagger.summary = 'Perbarui kategori'
      #swagger.security = [{ bearerAuth: [] }]
@@ -172,7 +172,7 @@ router.put(
   categoryController.update
 );
 router.delete(
-  "/categories/:id",
+  "/category/:id",
   /* #swagger.tags = ['Kategori']
      #swagger.summary = 'Hapus kategori'
      #swagger.security = [{ bearerAuth: [] }]

@@ -333,7 +333,7 @@
         }
       }
     },
-    "/categories": {
+    "/category": {
       "post": {
         "tags": [
           "Kategori"
@@ -402,7 +402,7 @@
         }
       }
     },
-    "/categories/{id}": {
+    "/category/{id}": {
       "get": {
         "tags": [
           "Kategori"
