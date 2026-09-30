@@ -189,6 +189,7 @@ router.post(
   /* #swagger.tags = ['Event']
      #swagger.summary = 'Buat event'
      #swagger.security = [{ bearerAuth: [] }]
+     #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/EventRequest' } } } }
   */
   authMiddleware,
   aclMiddeware([ROLES.ADMIN]),
