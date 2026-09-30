@@ -44,9 +44,13 @@ const getFileInfoFromUrl = (fileUrl: string) => {
     throw new Error("Public ID tidak ditemukan");
   }
 
-  publicIdParts.push(lastPart.replace(/\.[^/.]+$/, ""));
+  const decodedParts = publicIdParts.map(decodeURIComponent);
+  const decodedLastPart = decodeURIComponent(lastPart);
+  decodedParts.push(decodedLastPart.replace(/\.[^/.]+$/, ""));
+
   return {
-    publicId: decodeURIComponent(publicIdParts.join("/")),
+    publicId: decodedParts.join("/"),
+    publicIdWithExtension: [...decodedParts.slice(0, -1), decodedLastPart].join("/"),
     resourceType: resourceType as "image" | "video" | "raw",
   };
 };
@@ -65,9 +69,15 @@ export default {
   },
 
   async remove(fileUrl: string) {
-    const { publicId, resourceType } = getFileInfoFromUrl(fileUrl);
-    return cloudinary.uploader.destroy(publicId, {
-      resource_type: resourceType,
-    });
+    const { publicId, publicIdWithExtension, resourceType } =
+      getFileInfoFromUrl(fileUrl);
+    const options = { resource_type: resourceType, invalidate: true };
+    const result = await cloudinary.uploader.destroy(publicId, options);
+
+    if (result.result === "not found" && publicIdWithExtension !== publicId) {
+      return cloudinary.uploader.destroy(publicIdWithExtension, options);
+    }
+
+    return result;
   },
 };
