@@ -4,6 +4,7 @@ import CategoryModel, { Category, categoryDAO } from "../models/category.model";
 import { IReqUser } from "../types/auth";
 import { IPaginationQuery } from "../types/pagination";
 import response from "../utils/response";
+import uploader from "../utils/uploader";
 
 export default {
   async create(req: IReqUser, res: Response) {
@@ -110,6 +111,18 @@ export default {
       const { id } = req.params;
       if (!isValidObjectId(id)) {
         return response.badRequest(res, "ID kategori tidak valid");
+      }
+
+      const category = await CategoryModel.findById(id);
+      if (!category) {
+        return response.notFound(res, "Kategori tidak ditemukan");
+      }
+
+      if (category.icon) {
+        const removal = await uploader.remove(category.icon);
+        if (removal.result !== "ok" && removal.result !== "not found") {
+          throw new Error(`Cloudinary gagal menghapus ikon: ${removal.result}`);
+        }
       }
 
       const result = await CategoryModel.findByIdAndDelete(id);
