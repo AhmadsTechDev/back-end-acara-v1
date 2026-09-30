@@ -63,6 +63,7 @@ router.post("/auth/login", loginLimiter,
   authController.login
 );
 router.post("/auth/refresh", authController.refresh);
+router.post("/auth/logout", authController.logout);
 router.get("/auth/me", authMiddleware,
   /* #swagger.tags = ['Autentikasi']
      #swagger.summary = 'Ambil profil pengguna'

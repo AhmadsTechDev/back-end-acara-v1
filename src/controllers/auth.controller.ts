@@ -1,11 +1,17 @@
 import {  Request, Response } from "express";
+import crypto from "crypto";
+import mongoose from "mongoose";
 import * as Yup from "yup";
 import UserModel from "../models/user.model";
+import RefreshSessionModel from "../models/refresh-session.model";
 import { hashPassword, isLegacyPasswordHash, verifyPassword } from "../utils/encryption";
 import { generateRefreshToken, generateToken, getRefreshUserData } from "../utils/jwt";
 import response from "../utils/response";
 import { activateAccount, resendActivationEmail, sendRegistrationActivation } from "../services/activation.service";
 import type { IReqUser, LoginBody, RegisterBody } from "../types/auth";
+
+const REFRESH_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+const hashToken = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
 
 const registerValidateSchema = Yup.object({
   fullName: Yup.string().typeError("Nama lengkap harus berupa teks").trim().required("Nama lengkap wajib diisi"),
@@ -167,9 +173,17 @@ export default {
       });
 
 
-      const refreshToken = generateRefreshToken({
-        id: userByIdentifier._id.toString(),
-        role: userByIdentifier.role,
+      const sessionId = new mongoose.Types.ObjectId();
+      const refreshToken = generateRefreshToken(
+        { id: userByIdentifier._id.toString(), role: userByIdentifier.role },
+        sessionId.toString(),
+        crypto.randomUUID(),
+      );
+      await RefreshSessionModel.create({
+        _id: sessionId,
+        userId: userByIdentifier._id,
+        tokenHash: hashToken(refreshToken),
+        expiresAt: new Date(Date.now() + REFRESH_LIFETIME_MS),
       });
 
       return res.set("Cache-Control", "no-store").status(200).json({
@@ -189,21 +203,81 @@ export default {
       return response.badRequest(res, "Refresh token wajib diisi");
     }
 
+    let payload: ReturnType<typeof getRefreshUserData>;
     try {
-      const payload = getRefreshUserData(refreshToken);
+      payload = getRefreshUserData(refreshToken);
+    } catch {
+      return response.unauthorized(res, "Sesi tidak berlaku lagi");
+    }
+    if (!mongoose.isValidObjectId(payload.sessionId)) {
+      return response.unauthorized(res, "Sesi tidak berlaku lagi");
+    }
+
+    try {
       const user = await UserModel.findById(payload.id);
       if (!user || !user.isActive) {
         return response.unauthorized(res, "Sesi tidak berlaku lagi");
       }
 
       const userToken = { id: user._id.toString(), role: user.role };
+      const nextRefreshToken = generateRefreshToken(userToken, payload.sessionId, crypto.randomUUID());
+      const updatedSession = await RefreshSessionModel.findOneAndUpdate(
+        {
+          _id: payload.sessionId,
+          userId: user._id,
+          tokenHash: hashToken(refreshToken),
+          revokedAt: null,
+          expiresAt: { $gt: new Date() },
+        },
+        {
+          $set: {
+            tokenHash: hashToken(nextRefreshToken),
+            expiresAt: new Date(Date.now() + REFRESH_LIFETIME_MS),
+          },
+        },
+      );
+      if (!updatedSession) {
+        return response.unauthorized(res, "Sesi tidak berlaku lagi");
+      }
       return res.set("Cache-Control", "no-store").status(200).json({
         message: "Token berhasil diperbarui",
         data: generateToken(userToken),
-        refreshToken: generateRefreshToken(userToken),
+        refreshToken: nextRefreshToken,
       });
+    } catch (error) {
+      return response.error(res, error, "Gagal memperbarui sesi. Coba lagi nanti.");
+    }
+  },
+  async logout(req: Request, res: Response) {
+    const refreshToken = req.body?.refreshToken;
+    if (typeof refreshToken !== "string" || !refreshToken) {
+      return response.badRequest(res, "Refresh token wajib diisi");
+    }
+    let payload: ReturnType<typeof getRefreshUserData>;
+    try {
+      payload = getRefreshUserData(refreshToken);
     } catch {
       return response.unauthorized(res, "Sesi tidak berlaku lagi");
+    }
+    if (!mongoose.isValidObjectId(payload.sessionId)) {
+      return response.unauthorized(res, "Sesi tidak berlaku lagi");
+    }
+
+    try {
+      await RefreshSessionModel.findOneAndUpdate(
+        {
+          _id: payload.sessionId,
+          userId: payload.id,
+          revokedAt: null,
+        },
+        { $set: { revokedAt: new Date() } },
+      );
+      return res.set("Cache-Control", "no-store").status(200).json({
+        message: "Berhasil keluar",
+        data: null,
+      });
+    } catch (error) {
+      return response.error(res, error, "Gagal keluar. Coba lagi nanti.");
     }
   },
   async me(req: IReqUser, res: Response) {
