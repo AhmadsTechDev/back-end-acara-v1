@@ -16,8 +16,8 @@ async function init() {
     const app = express();
     app.disable("x-powered-by");
     app.use(helmet({ referrerPolicy: { policy: "no-referrer" } }));
-    const clientOrigin = CLIENT_HOST.replace(/\/$/, "");
-    app.use(cors({ origin: clientOrigin }));
+    const allowedOrigins = [CLIENT_HOST.replace(/\/$/, ""), "http://localhost:3001"];
+    app.use(cors({ origin: allowedOrigins }));
     app.use(bodyParser.json({ limit: "20kb" }));
 
     const port = 3000;

@@ -2,7 +2,7 @@ import {  Request, Response } from "express";
 import * as Yup from "yup";
 import UserModel from "../models/user.model";
 import { hashPassword, isLegacyPasswordHash, verifyPassword } from "../utils/encryption";
-import { generateToken } from "../utils/jwt";
+import { generateRefreshToken, generateToken, getRefreshUserData } from "../utils/jwt";
 import response from "../utils/response";
 import { activateAccount, resendActivationEmail, sendRegistrationActivation } from "../services/activation.service";
 import type { IReqUser, LoginBody, RegisterBody } from "../types/auth";
@@ -167,11 +167,43 @@ export default {
       });
 
 
-      return response.success(res, token, "Berhasil masuk");
+      const refreshToken = generateRefreshToken({
+        id: userByIdentifier._id.toString(),
+        role: userByIdentifier.role,
+      });
+
+      return res.set("Cache-Control", "no-store").status(200).json({
+        message: "Berhasil masuk",
+        data: token,
+        refreshToken,
+      });
 
     } catch (error) {
       console.error("Gagal masuk:", error);
       return response.error(res, error, "Gagal masuk. Coba lagi nanti.");
+    }
+  },
+  async refresh(req: Request, res: Response) {
+    const refreshToken = req.body?.refreshToken;
+    if (typeof refreshToken !== "string" || !refreshToken) {
+      return response.badRequest(res, "Refresh token wajib diisi");
+    }
+
+    try {
+      const payload = getRefreshUserData(refreshToken);
+      const user = await UserModel.findById(payload.id);
+      if (!user || !user.isActive) {
+        return response.unauthorized(res, "Sesi tidak berlaku lagi");
+      }
+
+      const userToken = { id: user._id.toString(), role: user.role };
+      return res.set("Cache-Control", "no-store").status(200).json({
+        message: "Token berhasil diperbarui",
+        data: generateToken(userToken),
+        refreshToken: generateRefreshToken(userToken),
+      });
+    } catch {
+      return response.unauthorized(res, "Sesi tidak berlaku lagi");
     }
   },
   async me(req: IReqUser, res: Response) {

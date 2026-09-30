@@ -9,6 +9,21 @@ export const generateToken = (user: IUserToken) : string => {
     return token;
 };
 
+export const generateRefreshToken = (user: IUserToken): string =>
+    Jwt.sign({ ...user, tokenType: "refresh" }, `${SECRET}:refresh`, {
+        expiresIn: "7d",
+    });
+
+export const getRefreshUserData = (token: string): IUserToken => {
+    const payload = Jwt.verify(token, `${SECRET}:refresh`) as IUserToken & {
+        tokenType?: string;
+    };
+    if (payload.tokenType !== "refresh" || !payload.id) {
+        throw new Error("Refresh token tidak valid");
+    }
+    return { id: payload.id, role: payload.role };
+};
+
 export const getuserData = (token: string ) => {
     const user = Jwt.verify(token, SECRET) as IUserToken;
     return user;
