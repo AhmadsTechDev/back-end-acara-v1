@@ -40,11 +40,12 @@ export default {
 
     try {
       const result = await uploader.remove(fileUrl.trim());
-      if (result.result === "not found") {
-        return response.notFound(res, "File tidak ditemukan");
-      }
+      const message =
+        result.result === "not found"
+          ? "File sudah tidak tersedia"
+          : "File berhasil dihapus";
 
-      return response.success(res, result, "File berhasil dihapus");
+      return response.success(res, result, message);
     } catch (error) {
       return response.badRequest(res, "URL file Cloudinary tidak valid");
     }
