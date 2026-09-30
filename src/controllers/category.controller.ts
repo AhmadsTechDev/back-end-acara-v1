@@ -91,13 +91,27 @@ export default {
         abortEarly: false,
         stripUnknown: true,
       });
-      const result = await CategoryModel.findByIdAndUpdate(id, payload, {
+      const previous = await CategoryModel.findById(id);
+      if (!previous) {
+        return response.notFound(res, "Kategori tidak ditemukan");
+      }
+      const result = await CategoryModel.findOneAndUpdate({ _id: id, icon: previous.icon }, payload, {
         new: true,
         runValidators: true,
       });
 
       if (!result) {
-        return response.notFound(res, "Kategori tidak ditemukan");
+        return response.conflict(res, "Kategori berubah. Muat ulang halaman lalu coba lagi");
+      }
+      if (previous.icon && previous.icon !== result.icon) {
+        try {
+          const removal = await uploader.remove(previous.icon);
+          if (removal.result !== "ok" && removal.result !== "not found") {
+            console.error("Cloudinary gagal menghapus ikon kategori lama:", removal.result);
+          }
+        } catch (cleanupError) {
+          console.error("Gagal menghapus ikon kategori lama:", cleanupError);
+        }
       }
 
       return response.success(res, result, "Kategori berhasil diperbarui");
