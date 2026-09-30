@@ -58,8 +58,13 @@ const getFileInfoFromUrl = (fileUrl: string) => {
 export default {
   async uploadSingle(file: Express.Multer.File) {
     const fileDataURL = toDataURL(file);
+    const isSvg =
+      file.mimetype === "image/svg+xml" ||
+      file.originalname.toLowerCase().endsWith(".svg");
+
     return cloudinary.uploader.upload(fileDataURL, {
-      resource_type: "auto",
+      resource_type: "image",
+      ...(isSvg ? { flags: "sanitize" } : {}),
     });
   },
 
