@@ -1,152 +1,89 @@
 import { Response } from "express";
-import { FilterQuery, isValidObjectId } from "mongoose";
-import CategoryModel, { Category, categoryDAO } from "../models/category.model";
-import { IReqUser } from "../types/auth";
-import { IPaginationQuery } from "../types/pagination";
+import { IPaginationQuery, IReqUser } from "../utils/interfaces";
+import CategoryModel, { categoryDAO } from "../models/category.model";
 import response from "../utils/response";
-import uploader from "../utils/uploader";
 
 export default {
   async create(req: IReqUser, res: Response) {
     try {
-      const payload = await categoryDAO.validate(req.body, {
-        abortEarly: false,
-        stripUnknown: true,
-      });
-      const result = await CategoryModel.create(payload);
-      return response.success(res, result, "Kategori berhasil dibuat");
+      await categoryDAO.validate(req.body);
+      const result = await CategoryModel.create(req.body);
+      response.success(res, result, "success create a category");
     } catch (error) {
-      return response.error(res, error, "Kategori gagal dibuat");
+      response.error(res, error, "failed create category");
     }
   },
-
   async findAll(req: IReqUser, res: Response) {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+    } = req.query as unknown as IPaginationQuery;
     try {
-      const {
-        page = 1,
-        limit = 10,
-        search,
-      } = req.query as unknown as IPaginationQuery;
-      const currentPage = Math.max(Number(page) || 1, 1);
-      const pageSize = Math.min(Math.max(Number(limit) || 10, 1), 100 );
-      const query: FilterQuery<Category> = {};
+      const query = {};
 
-      if (typeof search === "string" && search.trim()) {
-        const escapedSearch = search
-          .trim()
-          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        query.name = { $regex: escapedSearch, $options: "i" };
+      if (search) {
+        Object.assign(query, {
+          $or: [
+            {
+              name: { $regex: search, $options: "i" },
+            },
+            {
+              description: { $regex: search, $options: "i" },
+            },
+          ],
+        });
       }
 
-      const [result, total] = await Promise.all([
-        CategoryModel.find(query)
-          .skip((currentPage - 1) * pageSize)
-          .limit(pageSize)
-          .sort({ createdAt: -1 })
-          .exec(),
-        CategoryModel.countDocuments(query),
-      ]);
+      const result = await CategoryModel.find(query)
+        .limit(limit)
+        .skip((page - 1) * limit)
+        .sort({ createdAt: -1 })
+        .exec();
 
-      return response.pagination(
+      const count = await CategoryModel.countDocuments(query);
+
+      response.pagination(
         res,
         result,
         {
-          current: currentPage,
-          total,
-          totalPages: Math.ceil(total / pageSize),
+          total: count,
+          totalPages: Math.ceil(count / limit),
+          current: page,
         },
-        "Kategori berhasil diambil",
+        "success find all category"
       );
     } catch (error) {
-      return response.error(res, error, "Kategori gagal diambil");
+      response.error(res, error, "failed find all category");
     }
   },
-
   async findOne(req: IReqUser, res: Response) {
     try {
       const { id } = req.params;
-      if (!isValidObjectId(id)) {
-        return response.badRequest(res, "ID kategori tidak valid");
-      }
-
       const result = await CategoryModel.findById(id);
-      if (!result) {
-        return response.notFound(res, "Kategori tidak ditemukan");
-      }
-
-      return response.success(res, result, "Kategori berhasil diambil");
+      response.success(res, result, "success find one category");
     } catch (error) {
-      return response.error(res, error, "Kategori gagal diambil");
+      response.error(res, error, "failed find one category");
     }
   },
-
   async update(req: IReqUser, res: Response) {
     try {
       const { id } = req.params;
-      if (!isValidObjectId(id)) {
-        return response.badRequest(res, "ID kategori tidak valid");
-      }
-
-      const payload = await categoryDAO.validate(req.body, {
-        abortEarly: false,
-        stripUnknown: true,
-      });
-      const previous = await CategoryModel.findById(id);
-      if (!previous) {
-        return response.notFound(res, "Kategori tidak ditemukan");
-      }
-      const result = await CategoryModel.findOneAndUpdate({ _id: id, icon: previous.icon }, payload, {
+      const result = await CategoryModel.findByIdAndUpdate(id, req.body, {
         new: true,
-        runValidators: true,
       });
-
-      if (!result) {
-        return response.conflict(res, "Kategori berubah. Muat ulang halaman lalu coba lagi");
-      }
-      if (previous.icon && previous.icon !== result.icon) {
-        try {
-          const removal = await uploader.remove(previous.icon);
-          if (removal.result !== "ok" && removal.result !== "not found") {
-            console.error("Cloudinary gagal menghapus ikon kategori lama:", removal.result);
-          }
-        } catch (cleanupError) {
-          console.error("Gagal menghapus ikon kategori lama:", cleanupError);
-        }
-      }
-
-      return response.success(res, result, "Kategori berhasil diperbarui");
+      response.success(res, result, "success update category");
     } catch (error) {
-      return response.error(res, error, "Kategori gagal diperbarui");
+      response.error(res, error, "failed update category");
     }
   },
-
   async remove(req: IReqUser, res: Response) {
     try {
       const { id } = req.params;
-      if (!isValidObjectId(id)) {
-        return response.badRequest(res, "ID kategori tidak valid");
-      }
-
-      const category = await CategoryModel.findById(id);
-      if (!category) {
-        return response.notFound(res, "Kategori tidak ditemukan");
-      }
-
-      if (category.icon) {
-        const removal = await uploader.remove(category.icon);
-        if (removal.result !== "ok" && removal.result !== "not found") {
-          throw new Error(`Cloudinary gagal menghapus ikon: ${removal.result}`);
-        }
-      }
-
-      const result = await CategoryModel.findByIdAndDelete(id);
-      if (!result) {
-        return response.notFound(res, "Kategori tidak ditemukan");
-      }
-
-      return response.success(res, result, "Kategori berhasil dihapus");
+      const result = await CategoryModel.findByIdAndDelete(id, { new: true });
+      response.success(res, result, "success remove category");
     } catch (error) {
-      return response.error(res, error, "Kategori gagal dihapus");
+      response.error(res, error, "failed remove category");
     }
   },
 };

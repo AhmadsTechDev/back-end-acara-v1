@@ -1,53 +1,46 @@
 import { Response } from "express";
-import { IReqUser } from "../types/auth";
-import response from "../utils/response";
+import { IReqUser } from "../utils/interfaces";
 import uploader from "../utils/uploader";
+import response from "../utils/response";
 
 export default {
   async single(req: IReqUser, res: Response) {
     if (!req.file) {
-      return response.badRequest(res, "File tidak ditemukan");
+      return response.error(res, null, "file not found");
     }
 
     try {
-      const result = await uploader.uploadSingle(req.file);
-      return response.success(res, result, "File berhasil diunggah");
-    } catch (error) {
-      return response.error(res, error, "File gagal diunggah");
+      const result = await uploader.uploadSingle(
+        req.file as Express.Multer.File
+      );
+      response.success(res, result, "success upload a file");
+    } catch {
+      response.error(res, null, "failed upload a file");
     }
   },
-
   async multiple(req: IReqUser, res: Response) {
-    const files = req.files;
-    if (!Array.isArray(files) || files.length === 0) {
-      return response.badRequest(res, "File tidak ditemukan");
+    if (!req.files || req.files.length === 0) {
+      return response.error(res, null, "files not found");
     }
 
     try {
-      const results = await uploader.uploadMultiple(files);
-      return response.success(res, results, "File berhasil diunggah");
-    } catch (error) {
-      return response.error(res, error, "File gagal diunggah");
+      const result = await uploader.uploadMultiple(
+        req.files as Express.Multer.File[]
+      );
+
+      response.success(res, result, "success upload files");
+    } catch {
+      response.error(res, null, "failed upload files");
     }
   },
-
   async remove(req: IReqUser, res: Response) {
-    const { fileUrl } = req.body ?? {};
-
-    if (typeof fileUrl !== "string" || !fileUrl.trim()) {
-      return response.badRequest(res, "URL file wajib diisi");
-    }
-
     try {
-      const result = await uploader.remove(fileUrl.trim());
-      const message =
-        result.result === "not found"
-          ? "File sudah tidak tersedia"
-          : "File berhasil dihapus";
+      const { fileUrl } = req.body as { fileUrl: string };
+      const result = await uploader.remove(fileUrl);
 
-      return response.success(res, result, message);
-    } catch (error) {
-      return response.badRequest(res, "URL file Cloudinary tidak valid");
+      response.success(res, result, "success remove file");
+    } catch {
+      response.error(res, null, "failed remove file");
     }
   },
 };

@@ -1,48 +1,33 @@
-import mongoose, { Types } from "mongoose";
+import mongoose, { ObjectId } from "mongoose";
 import * as Yup from "yup";
 
 const Schema = mongoose.Schema;
 
-const objectIdSchema = Yup.string()
-  .test("object-id", "ID tidak valid", (value) => !value || Types.ObjectId.isValid(value));
-
-const locationDAO = Yup.object({
-  region: Yup.number().integer().positive().required(),
-  coordinates: Yup.array()
-    .of(Yup.number().required())
-    .length(2, "Koordinat harus berisi longitude dan latitude")
-    .required(),
-}).required();
-
 export const eventDAO = Yup.object({
-  name: Yup.string().trim().min(3).required(),
+  name: Yup.string().required(),
   startDate: Yup.string().required(),
-  endDate: Yup.string()
-    .required()
-    .test("date-order", "Tanggal selesai harus setelah tanggal mulai", function (value) {
-      const { startDate } = this.parent;
-      return !startDate || !value || new Date(value) >= new Date(startDate);
-    }),
-  description: Yup.string().trim().required(),
-  banner: Yup.string().trim().url().required(),
+  endDate: Yup.string().required(),
+  description: Yup.string().required(),
+  banner: Yup.string().required(),
   isFeatured: Yup.boolean().required(),
   isOnline: Yup.boolean().required(),
-  isPublish: Yup.boolean().default(false),
-  category: objectIdSchema.required(),
-  createdBy: objectIdSchema.required(),
-  location: locationDAO,
+  isPublish: Yup.boolean(),
+  category: Yup.string().required(),
+  slug: Yup.string(),
+  createdBy: Yup.string().required(),
+  createdAt: Yup.string(),
+  updatedAt: Yup.string(),
+  location: Yup.object().required(),
 });
 
-export const eventUpdateDAO = eventDAO.omit(["createdBy"]).partial();
 export type TEvent = Yup.InferType<typeof eventDAO>;
 
 export interface Event extends Omit<TEvent, "category" | "createdBy"> {
-  category: Types.ObjectId;
-  createdBy: Types.ObjectId;
-  slug?: string;
+  category: ObjectId;
+  createdBy: ObjectId;
 }
 
-const eventSchema = new Schema<Event>(
+const EventSchema = new Schema<Event>(
   {
     name: {
       type: Schema.Types.String,
@@ -102,21 +87,18 @@ const eventSchema = new Schema<Event>(
       },
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  }
 );
 
-eventSchema.index({ name: "text", description: "text" });
-
-eventSchema.pre("save", function () {
+EventSchema.pre("save", function () {
   if (!this.slug) {
-    const slug = this.name
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
-    this.slug = `${slug}-${this._id.toString()}`;
+    const slug = this.name.split(" ").join("-").toLowerCase();
+    this.slug = `${slug}`;
   }
 });
 
-const EventModel = mongoose.model("Event", eventSchema);
+const EventModel = mongoose.model("Event", EventSchema);
+
 export default EventModel;

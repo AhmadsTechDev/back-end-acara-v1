@@ -1,65 +1,87 @@
 import { Response } from "express";
+import mongoose from "mongoose";
+import * as Yup from "yup";
 
-type FieldErrors = Record<string, string>;
 type Pagination = {
+  totalPages: number;
   current: number;
   total: number;
-  totalPages: number;
 };
 
-const send = (
-  res: Response,
-  statusCode: number,
-  message: string,
-  data: unknown = null,
-  errors?: FieldErrors,
-  pagination?: Pagination
-) => res.status(statusCode).json({ message, data, errors, pagination });
-
 export default {
-  success(res: Response, data: unknown = null, message = "Berhasil") {
-    return send(res, 200, message, data);
+  success(res: Response, data: any, message: string) {
+    res.status(200).json({
+      meta: {
+        status: 200,
+        message,
+      },
+      data,
+    });
   },
+  error(res: Response, error: unknown, message: string) {
+    if (error instanceof Yup.ValidationError) {
+      return res.status(400).json({
+        meta: {
+          status: 400,
+          message,
+        },
+        data: {
+          [`${error.path}`]: error.errors[0],
+        },
+      });
+    }
 
-  accepted(res: Response, data: unknown = null, message = "Permintaan diterima") {
-    return send(res, 202, message, data);
+    if (error instanceof mongoose.Error) {
+      return res.status(500).json({
+        meta: {
+          status: 500,
+          message: error.message,
+        },
+        data: error.name,
+      });
+    }
+
+    if ((error as any)?.code) {
+      const _err = error as any;
+      return res.status(500).json({
+        meta: {
+          status: 500,
+          message: _err.errorResponse.errmsg,
+        },
+        data: _err,
+      });
+    }
+
+    res.status(500).json({
+      meta: {
+        status: 500,
+        message,
+      },
+      data: error,
+    });
   },
-
-  badRequest(res: Response, message = "Permintaan tidak valid", errors?: FieldErrors) {
-    return send(res, 400, message, null, errors);
+  unauthorized(res: Response, message: string = "unauthorized") {
+    res.status(403).json({
+      meta: {
+        status: 403,
+        message,
+      },
+      data: null,
+    });
   },
-
-  unauthorized(res: Response, message = "Akses tidak sah") {
-    return send(res, 401, message);
-  },
-
-  forbidden(res: Response, message = "Akses ditolak") {
-    return send(res, 403, message);
-  },
-
-  notFound(res: Response, message = "Data tidak ditemukan") {
-    return send(res, 404, message);
-  },
-
-  conflict(res: Response, message = "Data sudah tersedia", errors?: FieldErrors) {
-    return send(res, 409, message, null, errors);
-  },
-
-  tooManyRequests(res: Response, message = "Terlalu banyak permintaan") {
-    return send(res, 429, message);
-  },
-
-  error(res: Response, error: unknown, message = "Terjadi kesalahan pada server") {
-    console.error(message, error);
-    return send(res, 500, message);
-  },
-
   pagination(
     res: Response,
-    data: unknown,
+    data: any[],
     pagination: Pagination,
-    message = "Berhasil mengambil data"
+    message: string
   ) {
-    return send(res, 200, message, data, undefined, pagination);
+    res.status(200).json({
+      meta: {
+        status: 200,
+        message,
+      },
+      data,
+      pagination,
+    });
   },
 };

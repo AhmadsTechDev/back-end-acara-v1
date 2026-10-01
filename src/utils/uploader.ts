@@ -1,6 +1,4 @@
 import { v2 as cloudinary } from "cloudinary";
-import Multer from "multer";
-
 
 import {
   CLOUDINARY_CLOUD_NAME,
@@ -20,69 +18,36 @@ const toDataURL = (file: Express.Multer.File) => {
   return dataURL;
 };
 
-const getFileInfoFromUrl = (fileUrl: string) => {
-  const url = new URL(fileUrl);
-  const pathParts = url.pathname.split("/").filter(Boolean);
-  const uploadIndex = pathParts.indexOf("upload");
-  const resourceType = pathParts[uploadIndex - 1];
-
-  if (
-    !url.hostname.endsWith("cloudinary.com") ||
-    uploadIndex < 1 ||
-    !["image", "video", "raw"].includes(resourceType)
-  ) {
-    throw new Error("URL Cloudinary tidak valid");
-  }
-
-  const publicIdParts = pathParts.slice(uploadIndex + 1);
-  if (/^v\d+$/.test(publicIdParts[0] ?? "")) {
-    publicIdParts.shift();
-  }
-
-  const lastPart = publicIdParts.pop();
-  if (!lastPart) {
-    throw new Error("Public ID tidak ditemukan");
-  }
-
-  const decodedParts = publicIdParts.map(decodeURIComponent);
-  const decodedLastPart = decodeURIComponent(lastPart);
-  decodedParts.push(decodedLastPart.replace(/\.[^/.]+$/, ""));
-
-  return {
-    publicId: decodedParts.join("/"),
-    publicIdWithExtension: [...decodedParts.slice(0, -1), decodedLastPart].join("/"),
-    resourceType: resourceType as "image" | "video" | "raw",
-  };
+const getPublicIdFromFileUrl = (fileUrl: string) => {
+  const fileNameUsingSubstring = fileUrl.substring(
+    fileUrl.lastIndexOf("/") + 1
+  );
+  const publicId = fileNameUsingSubstring.substring(
+    0,
+    fileNameUsingSubstring.lastIndexOf(".")
+  );
+  return publicId;
 };
 
 export default {
   async uploadSingle(file: Express.Multer.File) {
     const fileDataURL = toDataURL(file);
-    const isSvg =
-      file.mimetype === "image/svg+xml" ||
-      file.originalname.toLowerCase().endsWith(".svg");
-
-    return cloudinary.uploader.upload(fileDataURL, {
-      resource_type: "image",
-      ...(isSvg ? { flags: "sanitize" } : {}),
+    const result = await cloudinary.uploader.upload(fileDataURL, {
+      resource_type: "auto",
     });
+    return result;
   },
-
   async uploadMultiple(files: Express.Multer.File[]) {
-    const uploadBatch = files.map((item) => this.uploadSingle(item));
-    return Promise.all(uploadBatch);
+    const uploadBatch = files.map((item) => {
+      const result = this.uploadSingle(item);
+      return result;
+    });
+    const results = await Promise.all(uploadBatch);
+    return results;
   },
-
   async remove(fileUrl: string) {
-    const { publicId, publicIdWithExtension, resourceType } =
-      getFileInfoFromUrl(fileUrl);
-    const options = { resource_type: resourceType, invalidate: true };
-    const result = await cloudinary.uploader.destroy(publicId, options);
-
-    if (result.result === "not found" && publicIdWithExtension !== publicId) {
-      return cloudinary.uploader.destroy(publicIdWithExtension, options);
-    }
-
+    const publicId = getPublicIdFromFileUrl(fileUrl);
+    const result = await cloudinary.uploader.destroy(publicId);
     return result;
   },
 };

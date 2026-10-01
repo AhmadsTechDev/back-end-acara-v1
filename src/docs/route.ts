@@ -4,13 +4,13 @@ import swaggerOutput from "./swagger_output.json";
 import fs from "fs";
 import path from "path";
 
-export default async function docs(app: Express) {
-  const css = await fs.readFileSync(
+export default function docs(app: Express) {
+  const css = fs.readFileSync(
     path.resolve(
       __dirname,
-      "../../node_modules/swagger-ui-dist/swagger-ui.css",
+      "../../node_modules/swagger-ui-dist/swagger-ui.css"
     ),
-    "utf8",
+    "utf-8"
   );
 
   app.use(
@@ -18,6 +18,6 @@ export default async function docs(app: Express) {
     swaggerUi.serve,
     swaggerUi.setup(swaggerOutput, {
       customCss: css,
-    }),
+    })
   );
 }

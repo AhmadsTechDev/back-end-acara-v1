@@ -1,43 +1,30 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "version": "0.0.1",
-    "title": "Dokumentasi API Acara",
-    "description": "Dokumentasi API Acara"
+    "version": "v0.0.1",
+    "title": "Dokumentasi API ACARA",
+    "description": "Dokumentasi API ACARA"
   },
   "servers": [
     {
-      "url": "https://back-end-acara-v1.vercel.app/api",
-      "description": "Production Server"
+      "url": "http://localhost:3000/api",
+      "description": "Local Server"
     },
     {
-      "url": "http://localhost:3000/api",
-      "description": "Development Server"
+      "url": "https://back-end-acara.vercel.app/api",
+      "description": "Deploy Server"
     }
   ],
   "paths": {
     "/auth/register": {
       "post": {
         "tags": [
-          "Autentikasi"
+          "Auth"
         ],
-        "summary": "Daftarkan akun",
         "description": "",
         "responses": {
-          "200": {
-            "description": "Registrasi berhasil; periksa email aktivasi"
-          },
-          "202": {
-            "description": "Akun dibuat, tetapi email gagal dikirim"
-          },
-          "400": {
-            "description": "Data registrasi tidak valid"
-          },
-          "409": {
-            "description": "Nama pengguna atau email sudah digunakan"
-          },
-          "500": {
-            "description": "Gagal mendaftarkan akun"
+          "default": {
+            "description": ""
           }
         },
         "requestBody": {
@@ -47,74 +34,10 @@
               "schema": {
                 "$ref": "#/components/schemas/RegisterRequest"
               }
-            }
-          }
-        }
-      }
-    },
-    "/auth/resend-activation": {
-      "post": {
-        "tags": [
-          "Autentikasi"
-        ],
-        "summary": "Kirim ulang email aktivasi",
-        "description": "Untuk akun belum aktif. Permintaan dibatasi satu kali per 60 detik; respons tidak mengungkap apakah email terdaftar.",
-        "responses": {
-          "200": {
-            "description": "Permintaan diterima"
-          },
-          "400": {
-            "description": "Format email tidak valid"
-          },
-          "500": {
-            "description": "Permintaan gagal diproses"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
+            },
+            "application/xml": {
               "schema": {
-                "$ref": "#/components/schemas/ResendActivationRequest"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/activation": {
-      "post": {
-        "tags": [
-          "Autentikasi"
-        ],
-        "summary": "Aktifkan akun dari tautan email",
-        "description": "Kode berlaku 24 jam dan hanya dapat digunakan sekali.",
-        "responses": {
-          "200": {
-            "description": "Akun berhasil diaktifkan"
-          },
-          "400": {
-            "description": "Kode tidak valid, kedaluwarsa, atau sudah digunakan"
-          },
-          "500": {
-            "description": "Gagal mengaktifkan akun"
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "code"
-                ],
-                "properties": {
-                  "code": {
-                    "type": "string",
-                    "description": "Kode aktivasi dari email"
-                  }
-                }
+                "$ref": "#/components/schemas/RegisterRequest"
               }
             }
           }
@@ -124,22 +47,12 @@
     "/auth/login": {
       "post": {
         "tags": [
-          "Autentikasi"
+          "Auth"
         ],
-        "summary": "Masuk ke akun aktif",
         "description": "",
         "responses": {
-          "200": {
-            "description": "Login berhasil"
-          },
-          "400": {
-            "description": "Permintaan tidak valid"
-          },
-          "403": {
-            "description": "Kredensial salah atau akun belum aktif"
-          },
-          "500": {
-            "description": "Gagal masuk"
+          "default": {
+            "description": ""
           }
         },
         "requestBody": {
@@ -149,27 +62,12 @@
               "schema": {
                 "$ref": "#/components/schemas/LoginRequest"
               }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
             }
-          }
-        }
-      }
-    },
-    "/auth/refresh": {
-      "post": {
-        "description": "",
-        "responses": {
-          "default": {
-            "description": ""
-          }
-        }
-      }
-    },
-    "/auth/logout": {
-      "post": {
-        "description": "",
-        "responses": {
-          "default": {
-            "description": ""
           }
         }
       }
@@ -177,22 +75,12 @@
     "/auth/me": {
       "get": {
         "tags": [
-          "Autentikasi"
+          "Auth"
         ],
-        "summary": "Ambil profil pengguna",
         "description": "",
         "responses": {
-          "200": {
-            "description": "Profil pengguna"
-          },
-          "401": {
-            "description": "Token tidak valid atau tidak ada"
-          },
-          "404": {
-            "description": "Pengguna tidak ditemukan"
-          },
-          "500": {
-            "description": "Gagal mengambil profil pengguna"
+          "default": {
+            "description": ""
           }
         },
         "security": [
@@ -202,151 +90,28 @@
         ]
       }
     },
-    "/media/upload-single": {
+    "/auth/activation": {
       "post": {
         "tags": [
-          "Media"
+          "Auth"
         ],
-        "summary": "Unggah satu file",
-        "description": "Menerima gambar, video, PDF, atau dokumen lain dengan ukuran maksimal 5 MB.",
+        "description": "",
         "responses": {
-          "200": {
-            "description": "File berhasil diunggah"
-          },
-          "400": {
-            "description": "File tidak ditemukan"
-          },
-          "401": {
-            "description": "Token tidak valid atau tidak ada"
-          },
-          "403": {
-            "description": "Akses ditolak"
-          },
-          "413": {
-            "description": "Ukuran file melebihi batas"
-          },
-          "500": {
-            "description": "File gagal diunggah"
+          "default": {
+            "description": ""
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/media/upload-multiple": {
-      "post": {
-        "tags": [
-          "Media"
-        ],
-        "summary": "Unggah beberapa file",
-        "description": "Menerima maksimal 10 file dengan ukuran maksimal 5 MB per file.",
-        "responses": {
-          "200": {
-            "description": "File berhasil diunggah"
-          },
-          "400": {
-            "description": "File tidak ditemukan"
-          },
-          "401": {
-            "description": "Token tidak valid atau tidak ada"
-          },
-          "403": {
-            "description": "Akses ditolak"
-          },
-          "413": {
-            "description": "Ukuran atau jumlah file melebihi batas"
-          },
-          "500": {
-            "description": "File gagal diunggah"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "files"
-                ],
-                "properties": {
-                  "files": {
-                    "type": "array",
-                    "maxItems": 10,
-                    "items": {
-                      "type": "string",
-                      "format": "binary"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/media/remove": {
-      "delete": {
-        "tags": [
-          "Media"
-        ],
-        "summary": "Hapus file",
-        "description": "Kirim secure_url yang diterima dari hasil upload Cloudinary melalui properti fileUrl.",
-        "responses": {
-          "200": {
-            "description": "File berhasil dihapus"
-          },
-          "400": {
-            "description": "URL file kosong atau URL Cloudinary tidak valid"
-          },
-          "401": {
-            "description": "Token tidak valid atau tidak ada"
-          },
-          "403": {
-            "description": "Akses ditolak"
-          },
-          "404": {
-            "description": "File tidak ditemukan"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RemoveMediaRequest"
+                "$ref": "#/components/schemas/ActivationRequest"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationRequest"
               }
             }
           }
@@ -356,9 +121,8 @@
     "/category": {
       "post": {
         "tags": [
-          "Kategori"
+          "Category"
         ],
-        "summary": "Buat kategori",
         "description": "",
         "responses": {
           "default": {
@@ -367,7 +131,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "bearerAuth": {}
           }
         ],
         "requestBody": {
@@ -375,7 +139,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CategoryRequest"
+                "$ref": "#/components/schemas/CreateCategoryRequest"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryRequest"
               }
             }
           }
@@ -383,28 +152,22 @@
       },
       "get": {
         "tags": [
-          "Kategori"
+          "Category"
         ],
-        "summary": "Ambil kategori dengan pagination",
         "description": "",
         "parameters": [
           {
             "name": "page",
             "in": "query",
-            "minimum": 1,
-            "default": 1,
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           },
           {
             "name": "limit",
             "in": "query",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 10,
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           },
           {
@@ -425,9 +188,8 @@
     "/category/{id}": {
       "get": {
         "tags": [
-          "Kategori"
+          "Category"
         ],
-        "summary": "Ambil satu kategori",
         "description": "",
         "parameters": [
           {
@@ -447,9 +209,8 @@
       },
       "put": {
         "tags": [
-          "Kategori"
+          "Category"
         ],
-        "summary": "Perbarui kategori",
         "description": "",
         "parameters": [
           {
@@ -468,7 +229,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "bearerAuth": {}
           }
         ],
         "requestBody": {
@@ -476,7 +237,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CategoryRequest"
+                "$ref": "#/components/schemas/CreateCategoryRequest"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryRequest"
               }
             }
           }
@@ -484,9 +250,8 @@
       },
       "delete": {
         "tags": [
-          "Kategori"
+          "Category"
         ],
-        "summary": "Hapus kategori",
         "description": "",
         "parameters": [
           {
@@ -505,7 +270,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "bearerAuth": {}
           }
         ]
       }
@@ -513,9 +278,8 @@
     "/events": {
       "post": {
         "tags": [
-          "Event"
+          "Events"
         ],
-        "summary": "Buat event",
         "description": "",
         "responses": {
           "default": {
@@ -524,7 +288,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "bearerAuth": {}
           }
         ],
         "requestBody": {
@@ -532,7 +296,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EventRequest"
+                "$ref": "#/components/schemas/CreateEventRequest"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventRequest"
               }
             }
           }
@@ -540,28 +309,22 @@
       },
       "get": {
         "tags": [
-          "Event"
+          "Events"
         ],
-        "summary": "Ambil event dengan pagination",
         "description": "",
         "parameters": [
           {
-            "name": "page",
+            "name": "limit",
             "in": "query",
-            "minimum": 1,
-            "default": 1,
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           },
           {
-            "name": "limit",
+            "name": "page",
             "in": "query",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 10,
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           },
           {
@@ -579,12 +342,101 @@
         }
       }
     },
-    "/events/slug/{slug}": {
+    "/events/{id}": {
       "get": {
         "tags": [
-          "Event"
+          "Events"
         ],
-        "summary": "Ambil event berdasarkan slug",
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Events"
+        ],
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventRequest"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEventRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Events"
+        ],
+        "description": "",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": {}
+          }
+        ]
+      }
+    },
+    "/events/{slug}/slug": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
         "description": "",
         "parameters": [
           {
@@ -603,97 +455,15 @@
         }
       }
     },
-    "/events/{id}": {
-      "get": {
-        "tags": [
-          "Event"
-        ],
-        "summary": "Ambil satu event",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": ""
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Event"
-        ],
-        "summary": "Perbarui event",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      },
-      "delete": {
-        "tags": [
-          "Event"
-        ],
-        "summary": "Hapus event",
-        "description": "",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
     "/regions": {
       "get": {
         "tags": [
-          "Wilayah"
+          "Regions"
         ],
-        "summary": "Ambil seluruh provinsi",
         "description": "",
         "responses": {
-          "200": {
-            "description": "Daftar provinsi berhasil diambil"
-          },
-          "500": {
-            "description": "Daftar provinsi gagal diambil"
+          "default": {
+            "description": ""
           }
         }
       }
@@ -701,9 +471,8 @@
     "/regions/{id}/province": {
       "get": {
         "tags": [
-          "Wilayah"
+          "Regions"
         ],
-        "summary": "Ambil provinsi berdasarkan ID",
         "description": "",
         "parameters": [
           {
@@ -712,16 +481,12 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "ID provinsi"
+            }
           }
         ],
         "responses": {
-          "200": {
-            "description": "Provinsi berhasil diambil"
-          },
-          "500": {
-            "description": "Provinsi gagal diambil"
+          "default": {
+            "description": ""
           }
         }
       }
@@ -729,9 +494,8 @@
     "/regions/{id}/regency": {
       "get": {
         "tags": [
-          "Wilayah"
+          "Regions"
         ],
-        "summary": "Ambil kabupaten atau kota berdasarkan ID provinsi",
         "description": "",
         "parameters": [
           {
@@ -740,16 +504,12 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "ID provinsi"
+            }
           }
         ],
         "responses": {
-          "200": {
-            "description": "Daftar kabupaten atau kota berhasil diambil"
-          },
-          "500": {
-            "description": "Daftar kabupaten atau kota gagal diambil"
+          "default": {
+            "description": ""
           }
         }
       }
@@ -757,9 +517,8 @@
     "/regions/{id}/district": {
       "get": {
         "tags": [
-          "Wilayah"
+          "Regions"
         ],
-        "summary": "Ambil kecamatan berdasarkan ID kabupaten atau kota",
         "description": "",
         "parameters": [
           {
@@ -768,16 +527,12 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "ID kabupaten atau kota"
+            }
           }
         ],
         "responses": {
-          "200": {
-            "description": "Daftar kecamatan berhasil diambil"
-          },
-          "500": {
-            "description": "Daftar kecamatan gagal diambil"
+          "default": {
+            "description": ""
           }
         }
       }
@@ -785,9 +540,8 @@
     "/regions/{id}/village": {
       "get": {
         "tags": [
-          "Wilayah"
+          "Regions"
         ],
-        "summary": "Ambil desa atau kelurahan berdasarkan ID kecamatan",
         "description": "",
         "parameters": [
           {
@@ -796,16 +550,12 @@
             "required": true,
             "schema": {
               "type": "string"
-            },
-            "description": "ID kecamatan"
+            }
           }
         ],
         "responses": {
-          "200": {
-            "description": "Daftar desa atau kelurahan berhasil diambil"
-          },
-          "500": {
-            "description": "Daftar desa atau kelurahan gagal diambil"
+          "default": {
+            "description": ""
           }
         }
       }
@@ -813,27 +563,125 @@
     "/regions-search": {
       "get": {
         "tags": [
-          "Wilayah"
+          "Regions"
         ],
-        "summary": "Cari wilayah berdasarkan nama kota",
         "description": "",
         "parameters": [
           {
             "name": "name",
             "in": "query",
-            "required": true,
-            "description": "Nama kota yang dicari",
             "schema": {
               "type": "string"
             }
           }
         ],
         "responses": {
-          "200": {
-            "description": "Hasil pencarian wilayah berhasil diambil"
-          },
-          "500": {
-            "description": "Pencarian wilayah gagal"
+          "default": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/media/upload-single": {
+      "post": {
+        "tags": [
+          "Media"
+        ],
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/media/upload-multiple": {
+      "post": {
+        "tags": [
+          "Media"
+        ],
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/media/remove": {
+      "delete": {
+        "tags": [
+          "Media"
+        ],
+        "description": "",
+        "responses": {
+          "default": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": {}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveMediaRequest"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveMediaRequest"
+              }
+            }
           }
         }
       }
@@ -843,56 +691,143 @@
     "securitySchemes": {
       "bearerAuth": {
         "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
+        "scheme": "bearer"
       }
     },
     "schemas": {
-      "RegisterRequest": {
-        "type": "object",
-        "properties": {
-          "fullName": {
-            "type": "string",
-            "example": "Ahmad Dani"
-          },
-          "username": {
-            "type": "string",
-            "example": "Ahmad123"
-          },
-          "email": {
-            "type": "string",
-            "example": "achmaddhani111@gmail.com"
-          },
-          "password": {
-            "type": "string",
-            "example": "Ahmad123"
-          },
-          "confirmPassword": {
-            "type": "string",
-            "example": "Ahmad123"
-          }
-        }
-      },
-      "ResendActivationRequest": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "example": "achmaddhani111@gmail.com"
-          }
-        }
-      },
       "LoginRequest": {
         "type": "object",
         "properties": {
           "identifier": {
             "type": "string",
-            "example": "Ahmad123"
+            "example": "agungrizkyana"
           },
           "password": {
             "type": "string",
-            "example": "Ahmad123"
+            "example": "12341234"
           }
+        },
+        "xml": {
+          "name": "LoginRequest"
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "example": "joni joni"
+          },
+          "username": {
+            "type": "string",
+            "example": "joni2024"
+          },
+          "email": {
+            "type": "string",
+            "example": "joni2024@yopmail.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "123412341"
+          },
+          "confirmPassword": {
+            "type": "string",
+            "example": "123412341"
+          }
+        },
+        "xml": {
+          "name": "RegisterRequest"
+        }
+      },
+      "ActivationRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "abcdef"
+          }
+        },
+        "xml": {
+          "name": "ActivationRequest"
+        }
+      },
+      "CreateCategoryRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": ""
+          },
+          "description": {
+            "type": "string",
+            "example": ""
+          },
+          "icon": {
+            "type": "string",
+            "example": ""
+          }
+        },
+        "xml": {
+          "name": "CreateCategoryRequest"
+        }
+      },
+      "CreateEventRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": ""
+          },
+          "banner": {
+            "type": "string",
+            "example": "fileUrl"
+          },
+          "category": {
+            "type": "string",
+            "example": "category ObjectID"
+          },
+          "description": {
+            "type": "string",
+            "example": ""
+          },
+          "startDate": {
+            "type": "string",
+            "example": "yyyy-mm-dd hh:mm:ss"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "yyyy-mm-dd hh:mm:ss"
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "type": "string",
+                "example": "region id"
+              },
+              "coordinates": {
+                "type": "array",
+                "example": [
+                  0,
+                  0
+                ],
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "isOnline": {
+            "type": "boolean",
+            "example": false
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "xml": {
+          "name": "CreateEventRequest"
         }
       },
       "RemoveMediaRequest": {
@@ -900,131 +835,11 @@
         "properties": {
           "fileUrl": {
             "type": "string",
-            "example": "https://res.cloudinary.com/cloud-name/image/upload/v1234567890/nama-file.png"
-          }
-        }
-      },
-      "CategoryRequest": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Musik"
-          },
-          "description": {
-            "type": "string",
-            "example": "Kategori acara musik"
-          },
-          "icon": {
-            "type": "string",
-            "example": "https://res.cloudinary.com/cloud-name/image/upload/v1234567890/music.png"
-          }
-        }
-      },
-      "EventRequest": {
-        "type": "object",
-        "required": [
-          "name",
-          "startDate",
-          "endDate",
-          "description",
-          "banner",
-          "isFeatured",
-          "isOnline",
-          "category",
-          "location"
-        ],
-        "example": {
-          "name": "Festival Musik Nusantara",
-          "startDate": "2026-11-15T09:00:00.000Z",
-          "endDate": "2026-11-15T17:00:00.000Z",
-          "description": "Festival musik dengan penampilan artis Indonesia.",
-          "banner": "https://res.cloudinary.com/cloud-name/image/upload/v1234567890/event-banner.jpg",
-          "isFeatured": false,
-          "isOnline": false,
-          "isPublish": false,
-          "category": "507f1f77bcf86cd799439011",
-          "location": {
-            "region": 3171,
-            "coordinates": [
-              106.8456,
-              -6.2088
-            ]
+            "example": ""
           }
         },
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 3,
-            "example": "Festival Musik Nusantara"
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-11-15T09:00:00.000Z"
-          },
-          "endDate": {
-            "type": "string",
-            "format": "date-time",
-            "example": "2026-11-15T17:00:00.000Z",
-            "description": "Harus setelah atau sama dengan tanggal mulai"
-          },
-          "description": {
-            "type": "string",
-            "example": "Festival musik dengan penampilan artis Indonesia."
-          },
-          "banner": {
-            "type": "string",
-            "format": "uri",
-            "example": "https://res.cloudinary.com/cloud-name/image/upload/v1234567890/event-banner.jpg"
-          },
-          "isFeatured": {
-            "type": "boolean",
-            "example": false
-          },
-          "isOnline": {
-            "type": "boolean",
-            "example": false
-          },
-          "isPublish": {
-            "type": "boolean",
-            "default": false,
-            "example": false
-          },
-          "category": {
-            "type": "string",
-            "pattern": "^[0-9a-fA-F]{24}$",
-            "example": "507f1f77bcf86cd799439011",
-            "description": "ID kategori yang sudah ada"
-          },
-          "location": {
-            "type": "object",
-            "required": [
-              "region",
-              "coordinates"
-            ],
-            "properties": {
-              "region": {
-                "type": "integer",
-                "minimum": 1,
-                "example": 3171,
-                "description": "ID kota atau kabupaten dari /regions-search"
-              },
-              "coordinates": {
-                "type": "array",
-                "minItems": 2,
-                "maxItems": 2,
-                "items": {
-                  "type": "number"
-                },
-                "example": [
-                  106.8456,
-                  -6.2088
-                ],
-                "description": "[longitude, latitude]"
-              }
-            }
-          }
+        "xml": {
+          "name": "RemoveMediaRequest"
         }
       }
     }

@@ -1,17 +1,17 @@
 import mongoose from "mongoose";
 import * as Yup from "yup";
 
+const Schema = mongoose.Schema;
+
 export const categoryDAO = Yup.object({
   name: Yup.string().required(),
   description: Yup.string().required(),
   icon: Yup.string().required(),
 });
 
-const Schema = mongoose.Schema;
-
 export type Category = Yup.InferType<typeof categoryDAO>;
 
-const categorySchema = new Schema<Category>(
+const CategorySchema = new Schema<Category>(
   {
     name: {
       type: Schema.Types.String,
@@ -26,9 +26,11 @@ const categorySchema = new Schema<Category>(
       required: true,
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  }
 );
 
-const CategoryModel = mongoose.model('Category', categorySchema);
+const CategoryModel = mongoose.model("Category", CategorySchema);
 
 export default CategoryModel;
