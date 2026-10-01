@@ -8,12 +8,12 @@ const doc = {
   },
   servers: [
     {
-      url: "http://localhost:3000/api",
-      description: "Local Server",
+      url: "https://back-end-acara-v1.vercel.app/api",
+      description: "Production (Vercel)",
     },
     {
-      url: "https://back-end-acara-v1.vercel.app/api",
-      description: "Deploy Server",
+      url: "http://localhost:3000/api",
+      description: "Development (Local)",
     },
   ],
   components: {
