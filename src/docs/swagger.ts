@@ -12,7 +12,7 @@ const doc = {
       description: "Local Server",
     },
     {
-      url: "https://back-end-acara.vercel.app/api",
+      url: "https://back-end-acara-v1.vercel.app/api",
       description: "Deploy Server",
     },
   ],
@@ -26,14 +26,14 @@ const doc = {
     schemas: {
       LoginRequest: {
         identifier: "agungrizkyana",
-        password: "12341234",
+        password: "Acara123",
       },
       RegisterRequest: {
         fullName: "joni joni",
         username: "joni2024",
         email: "joni2024@yopmail.com",
-        password: "123412341",
-        confirmPassword: "123412341",
+        password: "Acara123",
+        confirmPassword: "Acara123",
       },
       ActivationRequest: {
         code: "abcdef",
@@ -64,6 +64,8 @@ const doc = {
   },
 };
 
+// swagger-autogen resolves imported controllers relative to the working directory.
+process.chdir(__dirname);
 const outputFile = "./swagger_output.json";
 const endpointsFiles = ["../routes/api.ts"];
 
