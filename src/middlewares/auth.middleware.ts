@@ -16,13 +16,19 @@ export default (req: Request, res: Response, next: NextFunction) => {
     return response.unauthorized(res);
   }
 
-  const user = getUserData(token);
+  try {
+    const user = getUserData(token);
 
-  if (!user) {
-    return response.unauthorized(res);
+    if (!user) {
+      return response.unauthorized(res);
+    }
+
+    (req as IReqUser).user = user;
+    next();
+  } catch {
+    return response.unauthorized(
+      res,
+      "Token expired or invalid. Please login again.",
+    );
   }
-
-  (req as IReqUser).user = user;
-
-  next();
 };

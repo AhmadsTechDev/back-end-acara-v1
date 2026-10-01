@@ -60,10 +60,10 @@ export default {
       data: error,
     });
   },
-  unauthorized(res: Response, message: string = "unauthorized") {
-    res.status(403).json({
+  unauthorized(res: Response, message: string = "Unauthorized") {
+    return res.status(401).json({
       meta: {
-        status: 403,
+        status: 401,
         message,
       },
       data: null,
