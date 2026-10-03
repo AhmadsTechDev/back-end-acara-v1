@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "version": "v0.0.1",
-    "title": "Dokumentasi API ACARA",
-    "description": "Dokumentasi API ACARA"
+    "version": "1.0.0",
+    "title": "ACARA REST API",
+    "description": "Dokumentasi REST API untuk autentikasi, kategori, event, wilayah Indonesia, dan media. Endpoint bertanda gembok membutuhkan access token pada tombol Authorize dengan format: Bearer <token>."
   },
   "servers": [
     {
@@ -13,6 +13,28 @@
     {
       "url": "http://localhost:3000/api",
       "description": "Development (Local)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth",
+      "description": "Registrasi, login, aktivasi, dan profil pengguna."
+    },
+    {
+      "name": "Category",
+      "description": "Pengelolaan kategori event."
+    },
+    {
+      "name": "Events",
+      "description": "Pengelolaan dan pencarian event."
+    },
+    {
+      "name": "Regions",
+      "description": "Data provinsi, kota/kabupaten, kecamatan, dan desa Indonesia."
+    },
+    {
+      "name": "Media",
+      "description": "Unggah dan hapus file media melalui Cloudinary."
     }
   ],
   "paths": {
@@ -280,26 +302,31 @@
         "tags": [
           "Events"
         ],
-        "description": "",
+        "summary": "Membuat event baru",
+        "description": "Khusus ADMIN. Upload banner terlebih dahulu, lalu kirim URL hasil upload. coordinates menggunakan urutan [longitude, latitude].",
         "responses": {
-          "default": {
-            "description": ""
+          "200": {
+            "description": "Event berhasil dibuat"
+          },
+          "400": {
+            "description": "Payload tidak valid"
+          },
+          "401": {
+            "description": "Token tidak tersedia atau tidak valid"
+          },
+          "403": {
+            "description": "Pengguna bukan ADMIN"
           }
         },
         "security": [
           {
-            "bearerAuth": {}
+            "bearerAuth": []
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateEventRequest"
-              }
-            },
-            "application/xml": {
               "schema": {
                 "$ref": "#/components/schemas/CreateEventRequest"
               }
@@ -311,33 +338,65 @@
         "tags": [
           "Events"
         ],
-        "description": "",
+        "summary": "Mengambil daftar event",
+        "description": "Hasil diurutkan dari event terbaru dan dilengkapi metadata pagination.",
         "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "page",
             "in": "query",
+            "description": "Nomor halaman",
             "schema": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "example": "integer"
+                },
+                "minimum": {
+                  "type": "number",
+                  "example": 1
+                },
+                "default": {
+                  "type": "number",
+                  "example": 1
+                }
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Jumlah item per halaman",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "example": "integer"
+                },
+                "minimum": {
+                  "type": "number",
+                  "example": 1
+                },
+                "default": {
+                  "type": "number",
+                  "example": 10
+                }
+              }
             }
           },
           {
             "name": "search",
             "in": "query",
+            "description": "Kata kunci pencarian event",
             "schema": {
               "type": "string"
             }
           }
         ],
         "responses": {
-          "default": {
-            "description": ""
+          "200": {
+            "description": "Daftar event berhasil diambil"
           }
         }
       }
@@ -347,6 +406,7 @@
         "tags": [
           "Events"
         ],
+        "summary": "Mengambil detail event berdasarkan MongoDB ID",
         "description": "",
         "parameters": [
           {
@@ -354,13 +414,24 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
-            }
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "example": "string"
+                },
+                "example": {
+                  "type": "string",
+                  "example": "66f102f8d66e7f0012345678"
+                }
+              }
+            },
+            "description": "ObjectId event"
           }
         ],
         "responses": {
-          "default": {
-            "description": ""
+          "200": {
+            "description": "Detail event berhasil diambil"
           }
         }
       },
@@ -368,7 +439,8 @@
         "tags": [
           "Events"
         ],
-        "description": "",
+        "summary": "Memperbarui event",
+        "description": "Khusus ADMIN. Field yang dikirim akan diterapkan pada event terkait.",
         "parameters": [
           {
             "name": "id",
@@ -376,28 +448,30 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "ObjectId event"
           }
         ],
         "responses": {
-          "default": {
-            "description": ""
+          "200": {
+            "description": "Event berhasil diperbarui"
+          },
+          "401": {
+            "description": "Token tidak tersedia atau tidak valid"
+          },
+          "403": {
+            "description": "Pengguna bukan ADMIN"
           }
         },
         "security": [
           {
-            "bearerAuth": {}
+            "bearerAuth": []
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateEventRequest"
-              }
-            },
-            "application/xml": {
               "schema": {
                 "$ref": "#/components/schemas/CreateEventRequest"
               }
@@ -565,19 +639,50 @@
         "tags": [
           "Regions"
         ],
-        "description": "",
+        "summary": "Mencari kota atau kabupaten berdasarkan nama",
+        "description": "Mengembalikan daftar kota/kabupaten yang cocok. Nilai id merupakan kode wilayah, bukan MongoDB _id.",
         "parameters": [
           {
             "name": "name",
             "in": "query",
+            "required": true,
+            "description": "Nama atau potongan nama kota/kabupaten",
             "schema": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "example": "string"
+                },
+                "example": {
+                  "type": "string",
+                  "example": "Bandung"
+                }
+              }
             }
           }
         ],
         "responses": {
-          "default": {
-            "description": ""
+          "200": {
+            "description": "Hasil pencarian wilayah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "meta": {
+                      "type": "object"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RegionSummary"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -691,7 +796,9 @@
     "securitySchemes": {
       "bearerAuth": {
         "type": "http",
-        "scheme": "bearer"
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT yang diperoleh dari POST /auth/login."
       }
     },
     "schemas": {
@@ -700,13 +807,17 @@
         "properties": {
           "identifier": {
             "type": "string",
-            "example": "agungrizkyana"
+            "example": "user@example.com"
           },
           "password": {
             "type": "string",
             "example": "Acara123"
           }
         },
+        "required": [
+          "identifier",
+          "password"
+        ],
         "xml": {
           "name": "LoginRequest"
         }
@@ -716,7 +827,7 @@
         "properties": {
           "fullName": {
             "type": "string",
-            "example": "joni joni"
+            "example": "Joni Saputra"
           },
           "username": {
             "type": "string",
@@ -724,7 +835,7 @@
           },
           "email": {
             "type": "string",
-            "example": "joni2024@yopmail.com"
+            "example": "joni2024@example.com"
           },
           "password": {
             "type": "string",
@@ -735,6 +846,13 @@
             "example": "Acara123"
           }
         },
+        "required": [
+          "fullName",
+          "username",
+          "email",
+          "password",
+          "confirmPassword"
+        ],
         "xml": {
           "name": "RegisterRequest"
         }
@@ -747,6 +865,9 @@
             "example": "abcdef"
           }
         },
+        "required": [
+          "code"
+        ],
         "xml": {
           "name": "ActivationRequest"
         }
@@ -756,17 +877,22 @@
         "properties": {
           "name": {
             "type": "string",
-            "example": ""
+            "example": "Music"
           },
           "description": {
             "type": "string",
-            "example": ""
+            "example": "Music and concert events"
           },
           "icon": {
             "type": "string",
-            "example": ""
+            "example": "https://res.cloudinary.com/example/image/upload/category.png"
           }
         },
+        "required": [
+          "name",
+          "description",
+          "icon"
+        ],
         "xml": {
           "name": "CreateCategoryRequest"
         }
@@ -776,46 +902,54 @@
         "properties": {
           "name": {
             "type": "string",
-            "example": ""
+            "example": "Java Jazz Festival"
+          },
+          "slug": {
+            "type": "string",
+            "example": "java-jazz-festival"
           },
           "banner": {
             "type": "string",
-            "example": "fileUrl"
+            "example": "https://res.cloudinary.com/example/image/upload/banner.jpg"
           },
           "category": {
             "type": "string",
-            "example": "category ObjectID"
+            "example": "66f102f8d66e7f0012345678"
           },
           "description": {
             "type": "string",
-            "example": ""
+            "example": "Annual jazz festival"
           },
           "startDate": {
             "type": "string",
-            "example": "yyyy-mm-dd hh:mm:ss"
+            "example": "2026-10-03 09:00:00"
           },
           "endDate": {
             "type": "string",
-            "example": "yyyy-mm-dd hh:mm:ss"
+            "example": "2026-10-03 22:00:00"
           },
           "location": {
             "type": "object",
             "properties": {
               "region": {
-                "type": "string",
-                "example": "region id"
+                "type": "number",
+                "example": 3171
               },
               "coordinates": {
                 "type": "array",
                 "example": [
-                  0,
-                  0
+                  106.8456,
+                  -6.2088
                 ],
                 "items": {
                   "type": "number"
                 }
               }
-            }
+            },
+            "required": [
+              "region",
+              "coordinates"
+            ]
           },
           "isOnline": {
             "type": "boolean",
@@ -824,8 +958,23 @@
           "isFeatured": {
             "type": "boolean",
             "example": false
+          },
+          "isPublish": {
+            "type": "boolean",
+            "example": true
           }
         },
+        "required": [
+          "name",
+          "banner",
+          "category",
+          "description",
+          "startDate",
+          "endDate",
+          "location",
+          "isOnline",
+          "isFeatured"
+        ],
         "xml": {
           "name": "CreateEventRequest"
         }
@@ -835,11 +984,100 @@
         "properties": {
           "fileUrl": {
             "type": "string",
-            "example": ""
+            "example": "https://res.cloudinary.com/example/image/upload/file.jpg"
+          }
+        },
+        "required": [
+          "fileUrl"
+        ],
+        "xml": {
+          "name": "RemoveMediaRequest"
+        }
+      },
+      "SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number",
+                "example": 200
+              },
+              "message": {
+                "type": "string",
+                "example": "Request successful"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
           }
         },
         "xml": {
-          "name": "RemoveMediaRequest"
+          "name": "SuccessResponse"
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "number",
+                "example": 400
+              },
+              "message": {
+                "type": "string",
+                "example": "Request failed"
+              }
+            }
+          },
+          "data": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "xml": {
+          "name": "ErrorResponse"
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "number",
+            "example": 1
+          },
+          "total": {
+            "type": "number",
+            "example": 25
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 3
+          }
+        },
+        "xml": {
+          "name": "Pagination"
+        }
+      },
+      "RegionSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 3171
+          },
+          "name": {
+            "type": "string",
+            "example": "KOTA JAKARTA SELATAN"
+          }
+        },
+        "xml": {
+          "name": "RegionSummary"
         }
       }
     }

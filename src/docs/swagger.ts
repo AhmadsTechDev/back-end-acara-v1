@@ -2,10 +2,18 @@ import swaggerAutogen from "swagger-autogen";
 
 const doc = {
   info: {
-    version: "v0.0.1",
-    title: "Dokumentasi API ACARA",
-    description: "Dokumentasi API ACARA",
+    version: "1.0.0",
+    title: "ACARA REST API",
+    description:
+      "Dokumentasi REST API untuk autentikasi, kategori, event, wilayah Indonesia, dan media. Endpoint bertanda gembok membutuhkan access token pada tombol Authorize dengan format: Bearer <token>.",
   },
+  tags: [
+    { name: "Auth", description: "Registrasi, login, aktivasi, dan profil pengguna." },
+    { name: "Category", description: "Pengelolaan kategori event." },
+    { name: "Events", description: "Pengelolaan dan pencarian event." },
+    { name: "Regions", description: "Data provinsi, kota/kabupaten, kecamatan, dan desa Indonesia." },
+    { name: "Media", description: "Unggah dan hapus file media melalui Cloudinary." },
+  ],
   servers: [
     {
       url: "https://back-end-acara-v1.vercel.app/api",
@@ -21,44 +29,71 @@ const doc = {
       bearerAuth: {
         type: "http",
         scheme: "bearer",
+        bearerFormat: "JWT",
+        description: "JWT yang diperoleh dari POST /auth/login.",
       },
     },
     schemas: {
       LoginRequest: {
-        identifier: "agungrizkyana",
-        password: "Acara123",
+        $identifier: "user@example.com",
+        $password: "Acara123",
       },
       RegisterRequest: {
-        fullName: "joni joni",
-        username: "joni2024",
-        email: "joni2024@yopmail.com",
-        password: "Acara123",
-        confirmPassword: "Acara123",
+        $fullName: "Joni Saputra",
+        $username: "joni2024",
+        $email: "joni2024@example.com",
+        $password: "Acara123",
+        $confirmPassword: "Acara123",
       },
       ActivationRequest: {
-        code: "abcdef",
+        $code: "abcdef",
       },
       CreateCategoryRequest: {
-        name: "",
-        description: "",
-        icon: "",
+        $name: "Music",
+        $description: "Music and concert events",
+        $icon: "https://res.cloudinary.com/example/image/upload/category.png",
       },
       CreateEventRequest: {
-        name: "",
-        banner: "fileUrl",
-        category: "category ObjectID",
-        description: "",
-        startDate: "yyyy-mm-dd hh:mm:ss",
-        endDate: "yyyy-mm-dd hh:mm:ss",
-        location: {
-          region: "region id",
-          coordinates: [0, 0],
+        $name: "Java Jazz Festival",
+        slug: "java-jazz-festival",
+        $banner: "https://res.cloudinary.com/example/image/upload/banner.jpg",
+        $category: "66f102f8d66e7f0012345678",
+        $description: "Annual jazz festival",
+        $startDate: "2026-10-03 09:00:00",
+        $endDate: "2026-10-03 22:00:00",
+        $location: {
+          $region: 3171,
+          $coordinates: [106.8456, -6.2088],
         },
-        isOnline: false,
-        isFeatured: false,
+        $isOnline: false,
+        $isFeatured: false,
+        isPublish: true,
       },
       RemoveMediaRequest: {
-        fileUrl: "",
+        $fileUrl: "https://res.cloudinary.com/example/image/upload/file.jpg",
+      },
+      SuccessResponse: {
+        meta: {
+          status: 200,
+          message: "Request successful",
+        },
+        data: {},
+      },
+      ErrorResponse: {
+        meta: {
+          status: 400,
+          message: "Request failed",
+        },
+        data: {},
+      },
+      Pagination: {
+        current: 1,
+        total: 25,
+        totalPages: 3,
+      },
+      RegionSummary: {
+        id: 3171,
+        name: "KOTA JAKARTA SELATAN",
       },
     },
   },

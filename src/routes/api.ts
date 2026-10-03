@@ -82,15 +82,25 @@ router.post(
   eventController.create
   /*
   #swagger.tags = ['Events']
+  #swagger.summary = 'Membuat event baru'
+  #swagger.description = 'Khusus ADMIN. Upload banner terlebih dahulu, lalu kirim URL hasil upload. coordinates menggunakan urutan [longitude, latitude].'
   #swagger.security = [{
-    "bearerAuth": {}
+    "bearerAuth": []
   }]
   #swagger.requestBody = {
     required: true,
-    schema: {
-      $ref: "#/components/schemas/CreateEventRequest"
+    content: {
+      "application/json": {
+        schema: {
+          $ref: "#/components/schemas/CreateEventRequest"
+        }
+      }
     }
   }
+  #swagger.responses[200] = { description: 'Event berhasil dibuat' }
+  #swagger.responses[400] = { description: 'Payload tidak valid' }
+  #swagger.responses[401] = { description: 'Token tidak tersedia atau tidak valid' }
+  #swagger.responses[403] = { description: 'Pengguna bukan ADMIN' }
   */
 );
 router.get(
@@ -98,6 +108,12 @@ router.get(
   eventController.findAll
   /*
   #swagger.tags = ['Events']
+  #swagger.summary = 'Mengambil daftar event'
+  #swagger.description = 'Hasil diurutkan dari event terbaru dan dilengkapi metadata pagination.'
+  #swagger.parameters['page'] = { in: 'query', description: 'Nomor halaman', schema: { type: 'integer', minimum: 1, default: 1 } }
+  #swagger.parameters['limit'] = { in: 'query', description: 'Jumlah item per halaman', schema: { type: 'integer', minimum: 1, default: 10 } }
+  #swagger.parameters['search'] = { in: 'query', description: 'Kata kunci pencarian event', schema: { type: 'string' } }
+  #swagger.responses[200] = { description: 'Daftar event berhasil diambil' }
   */
 );
 router.get(
@@ -105,6 +121,9 @@ router.get(
   eventController.findOne
   /*
   #swagger.tags = ['Events']
+  #swagger.summary = 'Mengambil detail event berdasarkan MongoDB ID'
+  #swagger.parameters['id'] = { in: 'path', required: true, description: 'ObjectId event', schema: { type: 'string', example: '66f102f8d66e7f0012345678' } }
+  #swagger.responses[200] = { description: 'Detail event berhasil diambil' }
   */
 );
 router.put(
@@ -113,15 +132,21 @@ router.put(
   eventController.update
   /*
   #swagger.tags = ['Events']
-  #swagger.security = [{
-    "bearerAuth": {}
-  }]
+  #swagger.summary = 'Memperbarui event'
+  #swagger.description = 'Khusus ADMIN. Field yang dikirim akan diterapkan pada event terkait.'
+  #swagger.security = [{ "bearerAuth": [] }]
+  #swagger.parameters['id'] = { in: 'path', required: true, description: 'ObjectId event', schema: { type: 'string' } }
   #swagger.requestBody = {
     required: true,
-    schema: {
-      $ref: "#/components/schemas/CreateEventRequest"
+    content: {
+      "application/json": {
+        schema: { $ref: "#/components/schemas/CreateEventRequest" }
+      }
     }
   }
+  #swagger.responses[200] = { description: 'Event berhasil diperbarui' }
+  #swagger.responses[401] = { description: 'Token tidak tersedia atau tidak valid' }
+  #swagger.responses[403] = { description: 'Pengguna bukan ADMIN' }
   */
 );
 router.delete(
@@ -183,6 +208,13 @@ router.get(
   regionController.findByCity
   /*
   #swagger.tags = ['Regions']
+  #swagger.summary = 'Mencari kota atau kabupaten berdasarkan nama'
+  #swagger.description = 'Mengembalikan daftar kota/kabupaten yang cocok. Nilai id merupakan kode wilayah, bukan MongoDB _id.'
+  #swagger.parameters['name'] = { in: 'query', required: true, description: 'Nama atau potongan nama kota/kabupaten', schema: { type: 'string', example: 'Bandung' } }
+  #swagger.responses[200] = {
+    description: 'Hasil pencarian wilayah',
+    content: { 'application/json': { schema: { type: 'object', properties: { meta: { type: 'object' }, data: { type: 'array', items: { $ref: '#/components/schemas/RegionSummary' } } } } } }
+  }
   */
 );
 
