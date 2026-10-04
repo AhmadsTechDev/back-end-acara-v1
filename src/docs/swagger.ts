@@ -67,7 +67,7 @@ const doc = {
         },
         $isOnline: false,
         $isFeatured: false,
-        isPublish: true,
+        isPublished: true,
       },
       RemoveMediaRequest: {
         $fileUrl: "https://res.cloudinary.com/example/image/upload/file.jpg",

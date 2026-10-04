@@ -959,7 +959,7 @@
             "type": "boolean",
             "example": false
           },
-          "isPublish": {
+          "isPublished": {
             "type": "boolean",
             "example": true
           }

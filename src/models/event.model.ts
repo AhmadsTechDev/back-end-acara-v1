@@ -11,6 +11,7 @@ export const eventDAO = Yup.object({
   banner: Yup.string().required(),
   isFeatured: Yup.boolean().required(),
   isOnline: Yup.boolean().required(),
+  isPublished: Yup.boolean(),
   isPublish: Yup.boolean(),
   category: Yup.string().required(),
   slug: Yup.string(),
@@ -58,6 +59,10 @@ const EventSchema = new Schema<Event>(
       type: Schema.Types.Boolean,
       required: true,
     },
+    isPublished: {
+      type: Schema.Types.Boolean,
+      default: false,
+    },
     isPublish: {
       type: Schema.Types.Boolean,
       default: false,
@@ -96,6 +101,12 @@ EventSchema.pre("save", function () {
   if (!this.slug) {
     const slug = this.name.split(" ").join("-").toLowerCase();
     this.slug = `${slug}`;
+  }
+  if (this.isPublished === undefined && (this as any).isPublish !== undefined) {
+    this.isPublished = (this as any).isPublish;
+  }
+  if (this.isPublish === undefined && this.isPublished !== undefined) {
+    this.isPublish = this.isPublished;
   }
 });
 
